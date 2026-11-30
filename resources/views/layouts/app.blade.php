@@ -315,11 +315,13 @@
                 @elseif(auth()->user()->role === 'pelatih')
 
                     <div class="flex gap-2">
-                        <a href="{{ route('mental.create') }}"
-                            class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px"
-                            style="background:#FFB700; color:#080C10">
-                            + Mental
-                        </a>
+                        @if(!request()->routeIs('taktik.*'))
+                            <a href="{{ route('mental.create') }}"
+                                class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px"
+                                style="background:#FFB700; color:#080C10">
+                                + Mental
+                            </a>
+                        @endif
 
                         <a href="{{ route('taktik.create') }}"
                             class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px"
