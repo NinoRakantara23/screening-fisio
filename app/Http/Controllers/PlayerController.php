@@ -17,12 +17,6 @@ use Illuminate\Validation\Rule;
 
 class PlayerController extends Controller
 {
-    /** Rating -> persen. Sesuaikan dengan nilai rating yang dipakai di form tes Anda. */
-    private const RATING_PERCENT = [
-        'excellent' => 100, 'very good' => 90, 'good' => 80, 'normal' => 75,
-        'average' => 60, 'fair' => 55, 'below average' => 40, 'poor' => 30,
-    ];
-
     /* ---------- Helper ---------- */
 
     private function athlete(): Athlete
@@ -32,24 +26,9 @@ class PlayerController extends Controller
         return $athlete;
     }
 
-    /** Data lama tanpa ID hanya dicocokkan berdasarkan nama jika nama tidak ambigu. */
     private function scopeAthlete($query, Athlete $athlete)
     {
-        $hasDuplicateName = Athlete::withTrashed()
-            ->where('name', $athlete->name)
-            ->where('id', '!=', $athlete->id)
-            ->exists();
-
-        return $query->where(function ($query) use ($athlete, $hasDuplicateName) {
-            $query->where('athlete_id', $athlete->id);
-
-            if (!$hasDuplicateName) {
-                $query->orWhere(function ($legacy) use ($athlete) {
-                    $legacy->whereNull('athlete_id')
-                        ->where('name', $athlete->name);
-                });
-            }
-        });
+        return $athlete->constrainRecords($query);
     }
 
     private function allResults(Athlete $athlete): Collection
@@ -62,25 +41,11 @@ class PlayerController extends Controller
         return $results->groupBy(fn($r) => mb_strtolower($r->test_type))->map->first();
     }
 
-    private function ratingOf(TestResult $result): ?string
-    {
-        $fields = match (mb_strtolower($result->test_type)) {
-            'agility'  => ['hex_rating', 'ill_rating', 'rating'],
-            'strength' => ['pushup_rating', 'situp_rating', 'rating'],
-            default    => ['rating'],
-        };
-        foreach ($fields as $field) {
-            if ($result->{$field}) {
-                return $result->{$field};
-            }
-        }
-        return null;
-    }
-
+    /** Skor 1–5 dari model TestResult (skala yang sama dengan halaman fisio) diubah ke persen. */
     private function percentOf(TestResult $result): ?int
     {
-        $rating = $this->ratingOf($result);
-        return $rating ? (self::RATING_PERCENT[mb_strtolower(trim($rating))] ?? null) : null;
+        $score = $result->rating_score;
+        return $score !== null ? (int) round($score / 5 * 100) : null;
     }
 
     private function gradeFor(?float $percent): string

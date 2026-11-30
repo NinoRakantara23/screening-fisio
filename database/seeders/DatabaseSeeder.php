@@ -39,17 +39,22 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Buat beberapa atlet contoh
+        // Buat beberapa atlet contoh (gender atlet: M/F, sesuai form Data Atlet)
         $athletes = [
-            ['name' => 'Ahmad Rizki', 'age' => 22, 'gender' => 'putra', 'position' => 'Penyerang', 'height' => 175, 'weight' => 68],
-            ['name' => 'Budi Santoso', 'age' => 20, 'gender' => 'putra', 'position' => 'Gelandang', 'height' => 172, 'weight' => 65],
-            ['name' => 'Candra Putra', 'age' => 24, 'gender' => 'putra', 'position' => 'Bek', 'height' => 180, 'weight' => 72],
-            ['name' => 'Deni Kurniawan', 'age' => 23, 'gender' => 'putra', 'position' => 'Kiper', 'height' => 183, 'weight' => 80],
-            ['name' => 'Eko Prasetyo', 'age' => 21, 'gender' => 'putra', 'position' => 'Winger', 'height' => 170, 'weight' => 63],
+            ['name' => 'Ahmad Rizki', 'age' => 22, 'gender' => 'M', 'position' => 'Penyerang', 'height' => 175, 'weight' => 68],
+            ['name' => 'Budi Santoso', 'age' => 20, 'gender' => 'M', 'position' => 'Gelandang', 'height' => 172, 'weight' => 65],
+            ['name' => 'Candra Putra', 'age' => 24, 'gender' => 'M', 'position' => 'Bek', 'height' => 180, 'weight' => 72],
+            ['name' => 'Deni Kurniawan', 'age' => 23, 'gender' => 'M', 'position' => 'Kiper', 'height' => 183, 'weight' => 80],
+            ['name' => 'Eko Prasetyo', 'age' => 21, 'gender' => 'M', 'position' => 'Penyerang', 'height' => 170, 'weight' => 63],
         ];
 
         foreach ($athletes as $data) {
             \App\Models\Athlete::firstOrCreate(['name' => $data['name']], $data);
+        }
+
+        // Data demo (hasil tes & assessment) hanya untuk komputer lokal, tidak pernah di production.
+        if (app()->environment('local')) {
+            $this->call(DemoSeeder::class);
         }
 
         $this->call(PlayerSeeder::class);
@@ -58,5 +63,6 @@ class DatabaseSeeder extends Seeder
         $this->command->info('📋 Akun Admin: admin@footscreen.com / password123');
         $this->command->info('🏥 Akun Fisio: fisio@footscreen.com / password123');
         $this->command->info('⚽ Akun Pelatih: pelatih@footscreen.com / password123');
+        $this->command->info('🏃 Akun Pemain: pemain@footscreen.com / password123');
     }
 }

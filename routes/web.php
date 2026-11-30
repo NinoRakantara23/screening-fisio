@@ -1,9 +1,9 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AthleteController;
 use App\Http\Controllers\TestController;
@@ -15,18 +15,14 @@ use App\Http\Controllers\PlayerController;
 
 /*
 |--------------------------------------------------------------------------
-| HALAMAN UTAMA = LOGIN
-| Membuka "/" selalu menampilkan halaman login (sesi lama dihapus).
+| HALAMAN UTAMA
+| Tamu diarahkan ke login; pengguna yang sudah login ke halaman awal perannya.
 |--------------------------------------------------------------------------
 */
-Route::get('/', function (Request $request) {
-    if (Auth::check()) {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-    }
-
-    return redirect()->route('login');
+Route::get('/', function () {
+    return Auth::check()
+        ? redirect()->route(Auth::user()->homeRoute())
+        : redirect()->route('login');
 })->name('home');
 
 /*
@@ -48,7 +44,11 @@ Route::post('/logout', [LoginController::class, 'logout'])
 | PROTECTED ROUTES (requires login)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'password.changed'])->group(function () {
+
+    /* ---- Ganti kata sandi (semua peran) ---- */
+    Route::get('/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/kata-sandi', [PasswordController::class, 'update'])->name('password.update');
 
     /* ---- Dashboard (Admin, Fisio, Pelatih) ---- */
     Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -66,6 +66,8 @@ Route::middleware(['auth'])->group(function () {
     Route::match(['put', 'patch'], '/athletes/{athlete}', [AthleteController::class, 'update'])
         ->name('athletes.update')->middleware('role:fisio');
     Route::delete('/athletes/{id}', [AthleteController::class, 'destroy'])->name('athletes.destroy')->middleware('role:fisio');
+    Route::post('/athletes/{athlete}/reset-password', [AthleteController::class, 'resetPlayerPassword'])
+        ->name('athletes.reset-password')->middleware('role:fisio');
 
     /* ---- SCREENING FISIOTERAPI (Fisio & Admin) ---- */
     Route::get('/tests', [TestController::class, 'index'])->name('tests.index')->middleware('role:fisio');

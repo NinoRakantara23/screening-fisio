@@ -1,6 +1,6 @@
 # ✅ Checklist Testing — FootScreen Pro
 
-> Project: `C:\xampp\htdocs\screening-fisio` | Laravel 12 + MySQL (`screening_fisio`)
+> Project: `C:\xampp\htdocs\screening-fisio` | Laravel 12 + MySQL (`ScreeningFisio`)
 > Cara pakai: centang `[x]` setelah tiap langkah lolos di browser. Jalankan `php artisan serve` lalu buka `http://127.0.0.1:8000`.
 
 ---
@@ -8,13 +8,13 @@
 ## 0) Prasyarat
 
 - [ ] XAMPP: Apache & MySQL **Running**
-- [ ] Database `screening_fisio` ada (buat di phpMyAdmin jika belum)
+- [ ] Database `ScreeningFisio` ada (buat di phpMyAdmin jika belum)
 - [ ] `.env` sudah benar:
   ```
   DB_CONNECTION=mysql
   DB_HOST=127.0.0.1
   DB_PORT=3306
-  DB_DATABASE=screening_fisio
+  DB_DATABASE=ScreeningFisio
   DB_USERNAME=root
   DB_PASSWORD=
   SESSION_DRIVER=database   # atau file untuk dev simpel
@@ -26,10 +26,11 @@
 cd C:\xampp\htdocs\screening-fisio
 copy .env.example .env        # jika .env belum ada
 php artisan key:generate
-php artisan migrate --seed    # buat tabel + 3 user + 5 atlet
+composer install
+php artisan migrate --seed    # buat tabel + 4 user + 5 atlet
 php artisan storage:link
 npm install
-npm run build                 # atau npm run dev saat develop
+npm run build                 # WAJIB: tampilan (Tailwind) di-build oleh Vite
 php artisan serve             # http://127.0.0.1:8000
 ```
 
@@ -46,6 +47,10 @@ php artisan serve             # http://127.0.0.1:8000
 | Admin | `admin@footscreen.com` | `password123` |
 | Fisio | `fisio@footscreen.com` | `password123` |
 | Pelatih | `pelatih@footscreen.com` | `password123` |
+| Pemain (demo) | `pemain@footscreen.com` | `password123` |
+
+Akun pemain lain dibuat otomatis untuk atlet yang punya nomor HP: login dengan nomor HP,
+kata sandi awal = nomor HP, dan wajib diganti saat login pertama.
 
 ---
 
@@ -58,10 +63,13 @@ php artisan serve             # http://127.0.0.1:8000
 | 2.3 | Logout → login sebagai **fisio** | Redirect ke `/tests` (Semua Tes) | [ ] |
 | 2.4 | Logout → login sebagai **pelatih** | Redirect ke `/mental` | [ ] |
 | 2.5 | Akses `/dashboard` tanpa login | Redirect ke `/login` | [ ] |
-| 2.6 | Register akun baru (default role fisio) | Redirect ke `/tests` | [ ] |
-| 2.7 | Login salah password | Muncul error `Email atau password salah` | [ ] |
+| 2.6 | Buka `/register` | 404 (registrasi ditutup; akun dibuat admin/fisio) | [ ] |
+| 2.7 | Login salah password | Muncul error `Email/No. HP atau password salah.` | [ ] |
 | 2.8 | Klik **Logout** | Kembali ke `/login`, session hilang | [ ] |
-| 2.9 | Akses `/` setelah login sesuai role | `/` redirect ke halaman role masing-masing | [ ] |
+| 2.9 | Akses `/` setelah login sesuai role | `/` redirect ke halaman role masing-masing (tidak logout) | [ ] |
+| 2.10 | Tambah atlet dengan No. HP → login pakai No. HP itu | Diarahkan ke **Ganti Kata Sandi**, menu lain terkunci sampai diganti | [ ] |
+| 2.11 | Klik 🔑 di samping nama pengguna | Halaman Ganti Kata Sandi; sandi baru min. 8 karakter, huruf + angka | [ ] |
+| 2.12 | Fisio: Edit Atlet → **Reset Kata Sandi ke Nomor HP** | Pemain bisa login lagi dengan No. HP lalu wajib ganti sandi | [ ] |
 
 ---
 

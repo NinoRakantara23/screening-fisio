@@ -141,4 +141,26 @@
             </div>
         </form>
     </div>
+
+    @if ($player)
+        <div class="mx-auto mt-6 max-w-3xl rounded-xl p-6 md:p-8" style="background:#0E1419; border:1px solid rgba(255,183,0,0.25)">
+            <h3 class="font-display text-lg tracking-widest mb-1" style="color:#FFB700">Akun Pemain</h3>
+            <p class="text-sm mb-4" style="color:#AAB7C4">
+                Login: <span class="font-mono2">{{ $player->phone }}</span>.
+                @if ($player->must_change_password)
+                    Pemain belum mengganti kata sandi awal.
+                @endif
+            </p>
+            <form method="POST" action="{{ route('athletes.reset-password', $athlete) }}"
+                onsubmit="return confirm('Kembalikan kata sandi akun pemain ini ke nomor HP-nya?')">
+                @csrf
+                <button type="submit"
+                    class="rounded-lg px-5 py-3 text-sm font-semibold transition hover:-translate-y-px"
+                    style="background:#FFB700; color:#080C10">Reset Kata Sandi ke Nomor HP</button>
+            </form>
+            <p class="mt-3 text-xs" style="color:#7A8D9E">
+                Gunakan jika pemain lupa kata sandi. Pemain wajib membuat kata sandi baru saat login berikutnya.
+            </p>
+        </div>
+    @endif
 @endsection

@@ -1,441 +1,185 @@
 @extends('layouts.app')
 
 @section('title', $athlete->name . ' - Detail Atlet')
-@section('page-title', $athlete->name)
+@section('page-title', 'Detail Atlet')
 
 @section('content')
+@php
+    $role = auth()->user()->role;
+    $isPhysio = in_array($role, ['admin', 'fisio'], true);
+    $isCoach = $role === 'pelatih';
+@endphp
 
-    @if (session('success'))
-        <div class="mb-6 rounded-lg px-4 py-3 text-sm font-semibold" style="background:rgba(0,230,118,0.12); border:1px solid rgba(0,230,118,0.3); color:#00E676">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    {{-- Back Button & Actions --}}
-    <div class="flex items-center justify-between mb-6">
-        <a href="{{ route('athletes.index') }}" class="flex items-center gap-2 text-sm transition hover:text-opacity-80"
-            style="color:#00E676">
+<div class="space-y-6">
+    {{-- Navigasi & aksi --}}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href="{{ route('athletes.index') }}" class="text-sm font-semibold hover:underline" style="color:#00E676">
             ← Kembali ke Data Atlet
         </a>
-        @if(in_array(auth()->user()->role, ['admin', 'fisio'], true))
-        <div class="flex gap-2">
-            <a href="{{ route('athletes.edit', $athlete) }}"
-                class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px"
-                style="background:rgba(255,152,0,0.2); color:#FFB74D">
-                Edit Data
-            </a>
-            <button onclick="deleteAthlete({{ $athlete->id }})"
-                class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px"
-                style="background:rgba(255,68,68,0.2); color:#FF4444">
-                Hapus
-            </button>
+        <div class="flex flex-wrap gap-2">
+            @if($isPhysio)
+                <a href="{{ route('forms.endurance', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                    style="background:#00E676; color:#080C10">+ Input Tes</a>
+                <a href="{{ route('athletes.edit', $athlete) }}" class="btn-sm"
+                    style="background:rgba(255,183,0,0.14); color:#FFC94D">Edit Data</a>
+                <button type="button" onclick="deleteAthlete({{ $athlete->id }})" class="btn-sm"
+                    style="background:rgba(255,68,68,0.14); color:#FF6B6B">Hapus</button>
+            @elseif($isCoach)
+                <a href="{{ route('mental.create', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                    style="background:#FFB700; color:#080C10">+ Assessment Mental</a>
+                <a href="{{ route('taktik.create', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                    style="background:#FF6B6B; color:#080C10">+ Assessment Taktik</a>
+            @endif
         </div>
-        @endif
     </div>
 
-    @if (auth()->user()->role === 'pelatih')
-        {{-- ===== PELATIH VIEW ===== --}}
+    <x-athlete-profile :athlete="$athlete"
+        :badge="$isCoach
+            ? ($mentalAssessments->count() + $taktikAssessments->count()) . ' assessment tercatat'
+            : $testResults->count() . ' tes tercatat'" />
+
+    @if($isPhysio)
         @php
-            $coachTestCount = $mentalAssessments->count() + $taktikAssessments->count();
+            $statColors = [
+                'Daya tahan' => '#00E676', 'Kecepatan' => '#FFD740', 'Kelincahan' => '#40C4FF',
+                'Kekuatan' => '#FF6E6E', 'Daya ledak' => '#FFAB40', 'Fungsional' => '#B39DDB',
+            ];
+            $averageScore = $radarStats->pluck('score')->filter(fn($score) => $score !== null)->avg();
         @endphp
-        <div class="mb-6 rounded-3xl p-6" style="background:#0B1014; border:1px solid rgba(0,230,118,0.2);">
-            <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h1 class="font-display text-3xl lg:text-4xl tracking-[0.15em] uppercase" style="color:#FFFFFF">
-                        {{ $athlete->name }}</h1>
-                    <p class="mt-2 text-sm" style="color:#7A8D9E">Profil atlet dan hasil assessment mental serta taktik.</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('mental.create', ['athlete_id' => $athlete->id]) }}"
-                        class="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold"
-                        style="background:#3A2E08; color:#FFE9A3; border:1px solid rgba(255,183,0,0.25);">
-                        + Mental
-                    </a>
-                    <a href="{{ route('taktik.create', ['athlete_id' => $athlete->id]) }}"
-                        class="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold"
-                        style="background:#3A1515; color:#FFD0D0; border:1px solid rgba(255,107,107,0.25);">
-                        + Taktik
-                    </a>
-                </div>
-            </div>
 
-            <div class="rounded-[2rem] border border-[#00E676]/15 bg-[#0E1419] p-6">
-                <div class="flex flex-col md:flex-row gap-6 items-start">
-                    <div
-                        class="w-28 h-28 rounded-[2rem] overflow-hidden border border-[#00E676]/25 bg-[#101820] flex items-center justify-center">
-                        @if($athlete->photo)
-                            <img src="{{ asset($athlete->photo) }}" alt="{{ $athlete->name }}"
-                                class="w-full h-full object-cover">
-                        @else
-                            <span class="text-4xl font-bold text-white">{{ strtoupper(substr($athlete->name, 0, 1)) }}</span>
-                        @endif
-                    </div>
-                    <div class="flex-1">
-                        <h2 class="text-3xl font-bold tracking-tight text-white">{{ $athlete->name }}</h2>
-                        <p class="mt-3 text-sm text-[#7A8D9E]">Bergabung:
-                            {{ $athlete->created_at?->format('d M Y') ?? '-' }}</p>
-                        <div class="mt-5 flex flex-wrap gap-3">
-                            <span
-                                class="inline-flex items-center rounded-full bg-[#0A1F2F] px-4 py-2 text-xs font-semibold text-[#8AC7FF] border border-[#8AC7FF]/15">{{ $athlete->position ?? '-' }}</span>
-                            <span
-                                class="inline-flex items-center rounded-full bg-[#0F2810] px-4 py-2 text-xs font-semibold text-[#C4FFD7] border border-[#C4FFD7]/15">{{ $coachTestCount }}
-                                Assessment Tercatat</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Assessment Mental --}}
-            <div class="rounded-xl p-6" style="background:#0E1419; border:1px solid rgba(255,183,0,0.2)">
-                <h3 class="font-display text-lg tracking-widest mb-5 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full inline-block" style="background:#FFB700"></span>
-                    Hasil Assessment Mental
-                </h3>
-                @if($mentalAssessments->count() > 0)
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr style="border-bottom:2px solid rgba(255,183,0,0.15)">
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Tanggal</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Rata-rata</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Ringkasan</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($mentalAssessments as $assessment)
-                                    <tr style="border-bottom:1px solid rgba(255,183,0,0.08)">
-                                        <td class="py-4 px-4 whitespace-nowrap" style="color:#7A8D9E">
-                                            {{ $assessment->assessment_date?->format('d M Y H:i') ?? '-' }}</td>
-                                        <td class="py-4 px-4 font-semibold" style="color:#FFB700">{{ $assessment->average_score }}/5</td>
-                                        <td class="py-4 px-4" style="color:#7A8D9E">{{ $assessment->overall_assessment ?: '—' }}</td>
-                                        <td class="py-4 px-4">
-                                            <a href="{{ route('mental.show', $assessment->id) }}" class="text-xs font-semibold"
-                                                style="color:#FFB700">Detail</a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="text-center py-12">
-                        <p class="text-lg mb-3" style="color:#7A8D9E">Belum ada assessment mental untuk atlet ini</p>
-                        <a href="{{ route('mental.create', ['athlete_id' => $athlete->id]) }}"
-                            class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px inline-block"
-                            style="background:#FFB700; color:#080C10">
-                            Mulai Assessment Mental
-                        </a>
-                    </div>
-                @endif
-            </div>
-
-            {{-- Assessment Taktik --}}
-            <div class="rounded-xl p-6" style="background:#0E1419; border:1px solid rgba(255,107,107,0.2)">
-                <h3 class="font-display text-lg tracking-widest mb-5 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full inline-block" style="background:#FF6B6B"></span>
-                    Hasil Assessment Taktik
-                </h3>
-                @if($taktikAssessments->count() > 0)
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr style="border-bottom:2px solid rgba(255,107,107,0.15)">
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Tanggal</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Rata-rata</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Ringkasan</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($taktikAssessments as $assessment)
-                                    <tr style="border-bottom:1px solid rgba(255,107,107,0.08)">
-                                        <td class="py-4 px-4 whitespace-nowrap" style="color:#7A8D9E">
-                                            {{ $assessment->assessment_date?->format('d M Y H:i') ?? '-' }}</td>
-                                        <td class="py-4 px-4 font-semibold" style="color:#FF6B6B">{{ $assessment->average_score }}/5</td>
-                                        <td class="py-4 px-4" style="color:#7A8D9E">{{ $assessment->overall_assessment ?: '—' }}</td>
-                                        <td class="py-4 px-4">
-                                            <a href="{{ route('taktik.show', $assessment->id) }}" class="text-xs font-semibold"
-                                                style="color:#FF6B6B">Detail</a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="text-center py-12">
-                        <p class="text-lg mb-3" style="color:#7A8D9E">Belum ada assessment taktik untuk atlet ini</p>
-                        <a href="{{ route('taktik.create', ['athlete_id' => $athlete->id]) }}"
-                            class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px inline-block"
-                            style="background:#FF6B6B; color:#fff">
-                            Mulai Assessment Taktik
-                        </a>
-                    </div>
-                @endif
-            </div>
-        </div>
-
-    @elseif (in_array(auth()->user()->role, ['admin', 'fisio'], true))
-        {{-- ===== ADMIN / FISIO VIEW ===== --}}
-        <div class="mb-6 rounded-3xl p-6" style="background:#0B1014; border:1px solid rgba(0,230,118,0.2);">
-            <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h1 class="font-display text-3xl lg:text-4xl tracking-[0.15em] uppercase" style="color:#FFFFFF">
-                        {{ $athlete->name }}</h1>
-                    <p class="mt-2 text-sm" style="color:#7A8D9E">Profil atlet, progres screening, dan hasil pemeriksaan fisik.</p>
-                </div>
-                <a href="{{ route('forms.endurance', ['athlete_id' => $athlete->id]) }}"
-                    class="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition hover:bg-[#0F3E1F]"
-                    style="background:#0F3F17; color:#C9FFD6; border:1px solid rgba(0,230,118,0.25);">
-                    + Input Tes
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-[2fr_1.1fr] gap-5">
-                <div class="rounded-[2rem] border border-[#00E676]/15 bg-[#0E1419] p-6">
-                    <div class="flex flex-col md:flex-row gap-6 items-start">
-                        <div
-                            class="w-28 h-28 rounded-[2rem] overflow-hidden border border-[#00E676]/25 bg-[#101820] flex items-center justify-center">
-                            @if($athlete->photo)
-                                <img src="{{ asset($athlete->photo) }}" alt="{{ $athlete->name }}"
-                                    class="w-full h-full object-cover">
-                            @else
-                                <span class="text-4xl font-bold text-white">{{ strtoupper(substr($athlete->name, 0, 1)) }}</span>
-                            @endif
-                        </div>
-                        <div class="flex-1">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <h2 class="text-3xl font-bold tracking-tight text-white">{{ $athlete->name }}</h2>
-                            </div>
-                            <p class="mt-3 text-sm text-[#7A8D9E]">Bergabung:
-                                {{ $athlete->created_at?->format('d M Y') ?? '-' }}</p>
-                            <div class="mt-5 flex flex-wrap gap-3">
-                                <span
-                                    class="inline-flex items-center rounded-full bg-[#0A1F2F] px-4 py-2 text-xs font-semibold text-[#8AC7FF] border border-[#8AC7FF]/15">{{ $athlete->position ?? '-' }}</span>
-                                <span
-                                    class="inline-flex items-center rounded-full bg-[#0F2810] px-4 py-2 text-xs font-semibold text-[#C4FFD7] border border-[#C4FFD7]/15">{{ $testResults->count() }}
-                                    Tes Tercatat</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-8">
-                    <h3 class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E] mb-4">Data Fisik</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="rounded-3xl border border-[#00E676]/10 bg-[#11181F] p-4">
-                            <p class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E] mb-2">Usia</p>
-                            <p class="font-semibold text-base text-white">
-                                {{ $athlete->age ? $athlete->age . ' tahun' : '-' }}</p>
-                        </div>
-                        <div class="rounded-3xl border border-[#00E676]/10 bg="#11181F" p-4">
-                            <p class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E] mb-2">Jenis Kelamin</p>
-                            <p class="font-semibold text-base text-white">
-                                {{ $athlete->gender === 'M' ? 'Laki-laki' : ($athlete->gender === 'F' ? 'Perempuan' : '-') }}
-                            </p>
-                        </div>
-                        <div class="rounded-3xl border border-[#00E676]/10 bg="#11181F" p-4">
-                            <p class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E] mb-2">Tempat, Tanggal Lahir</p>
-                            <p class="font-semibold text-base text-white">
-                                {{ ($athlete->birth_place ?? '-') . ', ' . ($athlete->birth_date ? \Carbon\Carbon::parse($athlete->birth_date)->format('d M Y') : '-') }}
-                            </p>
-                        </div>
-                        <div class="rounded-3xl border border-[#00E676]/10 bg="#11181F" p-4">
-                            <p class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E] mb-2">Nomor Telepon</p>
-                            <p class="font-semibold text-base text-white">{{ $athlete->phone ?? '-' }}</p>
-                        </div>
-                    </div>
-                    <div class="mt-4 rounded-[1.75rem] border border-[#00E676]/10 bg="#11181F" p-5">
-                        <p class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E] mb-2">Tinggi Badan</p>
-                        <p class="font-semibold text-base text-white">
-                            {{ $athlete->height ? number_format($athlete->height, 1) . ' cm' : '-' }}</p>
-                    </div>
-                    <div class="mt-4 rounded-[1.75rem] border border-[#00E676]/10 bg="#11181F" p-5">
-                        <p class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E] mb-2">Berat Badan</p>
-                        <p class="font-semibold text-base text-white">
-                            {{ $athlete->weight ? number_format($athlete->weight, 1) . ' kg' : '-' }}</p>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Radar Performa (hanya admin/fisio) --}}
-            @php
-                $centerX = 180;
-                $centerY = 148;
-                $radius = 88;
-                $labelRadius = 119;
-                $radarAngles = $radarStats->count()
-                    ? $radarStats->keys()->map(fn($index) => -90 + (360 / $radarStats->count()) * $index)
-                    : collect();
-                $statColors = [
-                    'Daya tahan' => '#00E676',
-                    'Kecepatan' => '#FFD740',
-                    'Kelincahan' => '#40C4FF',
-                    'Kekuatan' => '#FF6E6E',
-                    'Daya ledak' => '#FFAB40',
-                    'Fungsional' => '#B39DDB',
-                ];
-                $radarCoordinates = $radarStats->map(function ($stat, $index) use ($radarAngles, $centerX, $centerY, $radius, $labelRadius) {
-                    $angle = deg2rad($radarAngles[$index]);
-                    $valueRadius = $radius * (($stat['score'] ?? 0) / 5);
-                    $labelX = $centerX + cos($angle) * $labelRadius;
-                    $labelY = $centerY + sin($angle) * $labelRadius;
-
-                    return [
-                        'x' => round($centerX + cos($angle) * $valueRadius, 1),
-                        'y' => round($centerY + sin($angle) * $valueRadius, 1),
-                        'labelX' => round($labelX, 1),
-                        'labelY' => round($labelY, 1),
-                        'anchor' => $labelX < ($centerX - 14) ? 'end' : ($labelX > ($centerX + 14) ? 'start' : 'middle'),
-                        'color' => $stat['color'],
-                        'label' => $stat['label'],
-                        'score' => $stat['score'],
-                    ];
-                });
-                $radarPoints = $radarCoordinates->map(fn($point) => $point['x'] . ',' . $point['y'])->implode(' ');
-                $radarSegments = $radarCoordinates->filter(function ($point, $index) use ($radarCoordinates) {
-                    $next = $radarCoordinates[($index + 1) % $radarCoordinates->count()];
-                    return $point['score'] !== null && $next['score'] !== null;
-                });
-            @endphp
-            <div class="rounded-[2rem] border border-[#00E676]/15 bg-[#0E1419] p-5">
-                <div class="flex items-center justify-between mb-2">
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
+            {{-- Radar --}}
+            <section class="card xl:col-span-3">
+                <div class="mb-2 flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-xs uppercase tracking-[0.24em] text-[#7A8D9E]">Radar Performa</p>
-                        <p class="font-semibold text-lg text-white">Skala penilaian 1–5</p>
+                        <h3 class="card-title">Radar Performa</h3>
+                        <p class="mt-1 text-xs" style="color:#7A8D9E">
+                            Perbandingan {{ $radarSeries->count() }} sesi tes terakhir · skala 1–5 · klik legenda untuk menyembunyikan sesi
+                        </p>
                     </div>
-                    <span class="text-sm font-semibold text-[#00E676]">{{ $ratedTestCount }}/10 dinilai</span>
+                    <span class="chip" style="color:#00E676; background:rgba(0,230,118,0.12)">{{ $ratedTestCount }}/10 dinilai</span>
                 </div>
-                <div class="mx-auto w-full max-w-90">
-                    <svg viewBox="0 0 360 310" role="img" aria-label="Radar performa 10 tes atlet pada skala 1 sampai 5"
-                        class="w-full h-auto overflow-visible">
-                        @foreach([20, 40, 60, 80, 100] as $ring)
+                @if($radarSeries->isNotEmpty())
+                    <div class="mx-auto w-full max-w-2xl">
+                        <x-radar-chart :labels="$radarStats->pluck('label')->all()" :series="$radarSeries->all()" />
+                    </div>
+                @else
+                    <p class="py-16 text-center text-sm" style="color:#7A8D9E">Belum ada hasil tes untuk ditampilkan.</p>
+                @endif
+            </section>
+
+            {{-- Skor per tes --}}
+            <section class="card flex flex-col xl:col-span-2">
+                <div class="mb-5 flex items-start justify-between gap-3">
+                    <div>
+                        <h3 class="card-title">Skor per Tes</h3>
+                        <p class="mt-1 text-xs" style="color:#7A8D9E">
+                            Hasil terakhir{{ $latestTestDate ? ' · ' . $latestTestDate->translatedFormat('d M Y') : '' }}
+                        </p>
+                    </div>
+                    @if($averageScore !== null)
+                        <div class="text-right">
+                            <div class="text-2xl font-bold" style="color:#00E676">{{ number_format($averageScore, 1, ',', '') }}<span class="text-sm" style="color:#7A8D9E">/5</span></div>
+                            <div class="text-[11px]" style="color:#7A8D9E">Rata-rata</div>
+                        </div>
+                    @endif
+                </div>
+                <ul class="space-y-3">
+                    @foreach($radarStats as $stat)
+                        <li class="grid grid-cols-[8rem_1fr_3rem] items-center gap-3 text-sm">
+                            <span class="truncate" style="color:#C9D4DC">{{ $stat['label'] }}</span>
+                            <span class="h-2 overflow-hidden rounded-full" style="background:#19232B">
+                                <span class="block h-full rounded-full"
+                                    style="width:{{ ($stat['score'] ?? 0) * 20 }}%; background:{{ $stat['color'] }}"></span>
+                            </span>
+                            <span class="text-right font-semibold" style="color:{{ $stat['score'] !== null ? '#E8F0F7' : '#3D4F5E' }}">
+                                {{ $stat['score'] !== null ? number_format($stat['score'], 1, ',', '') : '—' }}
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+
+                {{-- Cakupan tes per kelompok --}}
+                <div class="mt-auto pt-6">
+                    <p class="mb-3 pt-5 text-[11px] font-semibold uppercase tracking-wider"
+                        style="color:#7A8D9E; border-top:1px solid rgba(0,230,118,0.08)">Cakupan tes per kelompok</p>
+                    <div class="grid grid-cols-2 gap-x-5 gap-y-3">
+                        @foreach($screeningStats as $stat)
                             @php
-                                $ringPoints = $radarAngles->map(function ($angle) use ($ring, $centerX, $centerY, $radius) {
-                                    $r = $radius * $ring / 100;
-                                    return round($centerX + cos(deg2rad($angle)) * $r, 1) . ',' . round($centerY + sin(deg2rad($angle)) * $r, 1);
-                                })->implode(' ');
+                                $color = $statColors[$stat['label']] ?? '#00E676';
                             @endphp
-                            <polygon points="{{ $ringPoints }}" fill="none"
-                                stroke="rgba(122,141,158,{{ $ring === 100 ? '0.48' : '0.2' }})"
-                                stroke-width="{{ $ring === 100 ? 1.4 : 1 }}" />
-                            <text x="{{ $centerX + 4 }}" y="{{ round($centerY - ($radius * $ring / 100) + 3, 1) }}"
-                                fill="#73838D" font-size="8">{{ $ring / 20 }}</text>
-                        @endforeach
-                        @foreach($radarAngles as $angle)
-                            <line x1="{{ $centerX }}" y1="{{ $centerY }}"
-                                x2="{{ round($centerX + cos(deg2rad($angle)) * $radius, 1) }}"
-                                y2="{{ round($centerY + sin(deg2rad($angle)) * $radius, 1) }}" stroke="rgba(122,141,158,0.3)"
-                                stroke-width="1" />
-                        @endforeach
-                        @if($ratedTestCount === $radarStats->count() && $ratedTestCount > 2)
-                            <polygon points="{{ $radarPoints }}" fill="rgba(0,230,118,0.1)" stroke="none" />
-                        @endif
-                        @foreach($radarSegments as $index => $point)
-                            @php($nextPoint = $radarCoordinates[($index + 1) % $radarCoordinates->count()])
-                            <line x1="{{ $point['x'] }}" y1="{{ $point['y'] }}" x2="{{ $nextPoint['x'] }}"
-                                y2="{{ $nextPoint['y'] }}" stroke="{{ $point['color'] }}" stroke-width="3"
-                                stroke-linecap="round" />
-                            @endforeach
-                        @foreach($radarCoordinates as $point)
-                            @if($point['score'] !== null)
-                                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="3.5" fill="#E8F0F7"
-                                    stroke="{{ $point['color'] }}" stroke-width="2">
-                                    <title>{{ $point['label'] }}: {{ number_format($point['score'], 1) }}/5</title>
-                                </circle>
-                            @endif
-                            <text x="{{ $point['labelX'] }}" y="{{ $point['labelY'] }}" text-anchor="{{ $point['anchor'] }}"
-                                dominant-baseline="middle" fill="{{ $point['score'] !== null ? '#D6E0DB' : '#71808A' }}"
-                                font-size="9.5">{{ $point['label'] }}</text>
-                        @endforeach
-                    </svg>
-                </div>
-                <p class="mt-1 text-center text-[10px] text-[#71808A]">Garis menunjukkan rating tiap tes; kategori tanpa
-                    rating ditampilkan sebagai celah.</p>
-                <div class="mt-2 mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#82938A]">Cakupan tes per
-                    kelompok</div>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-3">
-                    @foreach($screeningStats as $stat)
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="flex items-center gap-1.5 text-[#A9B4BE]">
-                                    <span class="inline-block w-2 h-2 rounded-full"
-                                        style="background:{{ $statColors[$stat['label']] ?? '#00E676' }}"></span>
-                                    {{ $stat['label'] }}
-                                </span>
-                                <span
-                                    style="color:{{ $statColors[$stat['label']] ?? '#00E676' }}">{{ $stat['completed'] }}/{{ $stat['total'] }}</span>
-                            </div>
-                            <div class="h-1.5 rounded-full bg="#19232B" overflow-hidden>
-                                <div class="h-full rounded-full"
-                                    style="width:{{ $stat['percentage'] }}%; background:{{ $statColors[$stat['label']] ?? '#00E676' }}">
+                            <div>
+                                <div class="mb-1 flex justify-between text-[11px]">
+                                    <span style="color:#A9B4BE">{{ $stat['label'] }}</span>
+                                    <span style="color:{{ $color }}">{{ $stat['completed'] }}/{{ $stat['total'] }}</span>
+                                </div>
+                                <div class="h-1.5 overflow-hidden rounded-full" style="background:#19232B">
+                                    <div class="h-full rounded-full" style="width:{{ $stat['percentage'] }}%; background:{{ $color }}"></div>
                                 </div>
                             </div>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            </section>
+        </div>
 
-            {{-- Hasil Tes Fisioterapi --}}
-            <div class="rounded-xl p-6" style="background:#0E1419; border:1px solid rgba(0,230,118,0.15)">
-                <h3 class="font-display text-lg tracking-widest mb-5 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full inline-block" style="background:#00E676"></span>
-                    Hasil Tes Fisioterapi
-                </h3>
-                @if($testResults->count() > 0)
+        {{-- Riwayat tes --}}
+        <section class="card">
+            <h3 class="card-title mb-5">Riwayat Tes Fisioterapi</h3>
+            <x-test-history :results="$testResults">
+                <x-slot:emptyAction>
+                    <a href="{{ route('forms.endurance', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                        style="background:#00E676; color:#080C10">Mulai Input Tes</a>
+                </x-slot:emptyAction>
+            </x-test-history>
+        </section>
+
+    @elseif($isCoach)
+        @foreach([
+            ['title' => 'Assessment Mental', 'items' => $mentalAssessments, 'route' => 'mental', 'color' => '#FFB700'],
+            ['title' => 'Assessment Taktik', 'items' => $taktikAssessments, 'route' => 'taktik', 'color' => '#FF6B6B'],
+        ] as $group)
+            <section class="card">
+                <h3 class="card-title mb-5" style="--dot:{{ $group['color'] }}">{{ $group['title'] }}</h3>
+                @if($group['items']->isNotEmpty())
                     <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
+                        <table class="data-table" style="min-width:560px">
                             <thead>
-                                <tr style="border-bottom:2px solid rgba(0,230,118,0.15)">
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Jenis Tes</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Hasil</th>
-                                    <th class="text-left py-3 px-4 font-semibold" style="color:#7A8D9E">Tanggal</th>
+                                <tr>
+                                    <th style="width:18%">Tanggal</th>
+                                    <th style="width:12%">Rata-rata</th>
+                                    <th>Ringkasan</th>
+                                    <th style="width:8%"></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach($testResults as $result)
-                                    <tr style="border-bottom:1px solid rgba(0,230,118,0.08)">
-                                        <td class="py-4 px-4 font-semibold">{{ $result->test_type_label }}</td>
-                                        <td class="py-4 px-4">
-                                            <div class="flex flex-wrap gap-x-4 gap-y-1">
-                                                @forelse($result->display_results as $label => $value)
-                                                    <span><span class="text-[#7A8D9E]">{{ $label }}:</span> <strong
-                                                            class="text-[#00E676]">{{ $value }}</strong></span>
-                                                @empty
-                                                    <span class="text-[#7A8D9E]">Detail hasil belum tersedia</span>
-                                                @endforelse
-                                            </div>
-                                            @if($result->conclusion)
-                                                <p class="mt-2 text-xs text-[#7A8D9E]">{{ $result->conclusion }}</p>
-                                            @endif
+                                @foreach($group['items'] as $assessment)
+                                    <tr>
+                                        <td class="whitespace-nowrap" style="color:#7A8D9E">
+                                            {{ $assessment->assessment_date?->translatedFormat('d M Y') ?? '—' }}</td>
+                                        <td class="font-semibold" style="color:{{ $group['color'] }}">
+                                            {{ number_format($assessment->average_score, 1, ',', '') }}/5</td>
+                                        <td style="color:#AAB7C4">{{ $assessment->overall_assessment ?: '—' }}</td>
+                                        <td class="text-right">
+                                            <a href="{{ route($group['route'] . '.show', $assessment->id) }}"
+                                                class="text-xs font-semibold hover:underline" style="color:{{ $group['color'] }}">Detail</a>
                                         </td>
-                                        <td class="py-4 px-4 whitespace-nowrap" style="color:#7A8D9E">
-                                            {{ $result->test_date?->format('d M Y H:i') ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                 @else
-                    <div class="text-center py-12">
-                        <p class="text-lg mb-3" style="color:#7A8D9E">Belum ada hasil tes untuk atlet ini</p>
-                        <a href="{{ route('forms.endurance', ['athlete_id' => $athlete->id]) }}"
-                            class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px inline-block"
-                            style="background:#00E676; color:#080C10">
-                            Mulai Input Tes
-                        </a>
+                    <div class="py-10 text-center">
+                        <p class="mb-4" style="color:#7A8D9E">Belum ada {{ mb_strtolower($group['title']) }} untuk atlet ini.</p>
+                        <a href="{{ route($group['route'] . '.create', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                            style="background:{{ $group['color'] }}; color:#080C10">Mulai {{ $group['title'] }}</a>
                     </div>
                 @endif
-            </div>
-        </div>
-    @else
-        {{-- fallback jika role tidak dikenal --}}
-        <div class="text-center py-12">
-            <p class="text-lg" style="color:#7A8D9E">Role tidak dikenali.</p>
-        </div>
+            </section>
+        @endforeach
     @endif
-
+</div>
 @endsection
 
 @push('scripts')
@@ -450,15 +194,5 @@
                 form.submit();
             }
         }
-
-        function closeEditModal() {
-            const modal = document.getElementById('editModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        // Close modal on Escape
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeEditModal();
-        });
     </script>
 @endpush

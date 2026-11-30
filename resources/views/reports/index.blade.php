@@ -21,7 +21,7 @@
     {{-- Mental Assessments --}}
     @if ($mentalAssessments->count())
         <div class="panel-card mb-6">
-            <h2 class="panel-title mb-4">Mental Assessments</h2>
+            <h2 class="panel-title mb-4">Assessment Mental</h2>
             <div class="overflow-x-auto rounded-xl" style="border: 1px solid rgba(0,230,118,0.15)">
                 <table class="w-full text-sm">
                     <thead style="background:rgba(0,230,118,0.05); border-bottom: 1px solid rgba(0,230,118,0.15)">
@@ -59,7 +59,7 @@
     {{-- Taktik Assessments --}}
     @if ($taktikAssessments->count())
         <div class="panel-card mb-6">
-            <h2 class="panel-title mb-4">Taktik Assessments</h2>
+            <h2 class="panel-title mb-4">Assessment Taktik</h2>
             <div class="overflow-x-auto rounded-xl" style="border: 1px solid rgba(0,230,118,0.15)">
                 <table class="w-full text-sm">
                     <thead style="background:rgba(0,230,118,0.05); border-bottom: 1px solid rgba(0,230,118,0.15)">

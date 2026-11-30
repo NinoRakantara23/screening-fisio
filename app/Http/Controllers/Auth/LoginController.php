@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\auth;
+namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -30,16 +30,7 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            $user = Auth::user();
-            $redirectRoute = match ($user->role) {
-                'admin'   => 'dashboard.index',
-                'fisio'   => 'tests.index',
-                'pelatih' => 'mental.index',
-                'pemain'  => 'player.dashboard',
-                default   => 'dashboard.index',
-            };
-
-            return redirect()->intended(route($redirectRoute));
+            return redirect()->intended(route(Auth::user()->homeRoute()));
         }
 
         return back()->withErrors(['login' => 'Email/No. HP atau password salah.'])->onlyInput('login');

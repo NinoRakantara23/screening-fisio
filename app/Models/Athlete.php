@@ -1,6 +1,7 @@
 <?php
 // app/Models/Athlete.php
 namespace App\Models;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -52,6 +53,33 @@ class Athlete extends Model
     public function taktikAssessments()
     {
         return $this->hasMany(TaktikAssessment::class);
+    }
+
+    /**
+     * Batasi query tes/assessment ke atlet ini.
+     * Data lama tanpa athlete_id hanya dicocokkan lewat nama jika nama itu
+     * tidak dipakai atlet lain, supaya data atlet bernama sama tidak tercampur.
+     *
+     * @template TModel of Model
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public function constrainRecords(Builder $query): Builder
+    {
+        $hasDuplicateName = static::withTrashed()
+            ->where('name', $this->name)
+            ->where('id', '!=', $this->id)
+            ->exists();
+
+        return $query->where(function (Builder $query) use ($hasDuplicateName) {
+            $query->where('athlete_id', $this->id);
+
+            if (!$hasDuplicateName) {
+                $query->orWhere(fn(Builder $legacy) => $legacy
+                    ->whereNull('athlete_id')
+                    ->where('name', $this->name));
+            }
+        });
     }
 
     /**

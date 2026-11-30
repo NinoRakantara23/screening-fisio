@@ -50,7 +50,7 @@
                             <tr style="border-bottom:1px solid rgba(0,230,118,0.08)">
                                 <td class="py-4 px-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+                                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
                                             style="background:rgba(0,230,118,0.2); color:#00E676">
                                             {{ strtoupper(substr($athlete->name, 0, 1)) }}
                                         </div>
@@ -104,7 +104,7 @@
                     data
                 </p>
                 <div class="flex gap-2">
-                    {{ $athletes->links('pagination::tailwind') }}
+                    {{ $athletes->links() }}
                 </div>
             </div>
         @else
@@ -180,7 +180,7 @@
                     </div>
 
                     {{-- Tanggal Lahir --}}
-                    <div class="mt-4">
+                    <div>
                         <label class="block text-sm font-semibold mb-2">Tanggal Lahir</label>
                         <input type="date" id="fieldBirthDate" name="birth_date" value="{{ old('birth_date') }}"
                             class="w-full px-4 py-2 rounded-lg outline-none focus:ring-1 text-white"
@@ -227,7 +227,7 @@
                     </div>
 
                     {{-- Telepon --}}
-                    <div class="md:col-span-2">
+                    <div>
                         <label class="block text-sm font-semibold mb-2">Nomor Telepon</label>
                         <input type="tel" id="fieldPhone" name="phone"
                             class="w-full px-4 py-2 rounded-lg outline-none focus:ring-1 text-white"
@@ -239,7 +239,7 @@
                     <div class="md:col-span-2">
                         <label class="block text-sm font-semibold mb-2">Foto Atlet</label>
                         <input type="file" id="fieldPhoto" name="photo" accept="image/*"
-                            class="w-full px-4 py-2 rounded-lg outline-none focus:ring-1 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#00E676] file:text-[#080C10] hover:file:bg-opacity-80"
+                            class="w-full px-3 py-2 rounded-lg outline-none focus:ring-1 text-sm file:mr-4 file:py-1.5 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-[#00E676] file:text-[#080C10] file:cursor-pointer"
                             style="background:#141B22; border:1px solid rgba(0,230,118,0.15); --tw-ring-color:#00E676">
                         <p class="text-xs mt-1" style="color:#7A8D9E">Format: JPG, PNG, GIF. Maksimal 2MB.</p>
                     </div>

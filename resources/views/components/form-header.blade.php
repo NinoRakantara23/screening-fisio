@@ -20,6 +20,6 @@
         </h2>
         <p class="text-sm mt-1" style="color:#7A8D9E">{{ $subtitle }}</p>
     </div>
-    <span class="px-4 py-1.5 rounded-full text-xs font-bold font-mono2 flex-shrink-0 ml-4"
+    <span class="px-4 py-1.5 rounded-full text-xs font-bold font-mono2 shrink-0 ml-4"
         style="{{ $tc }}">{{ strtoupper($tag) }}</span>
 </div>

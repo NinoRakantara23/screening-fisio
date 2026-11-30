@@ -1,4 +1,3 @@
-```blade
 {{-- resources/views/auth/login.blade.php --}}
 <!DOCTYPE html>
 <html lang="id">
@@ -9,19 +8,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login — FootScreen Pro</title>
 
-    {{-- Tailwind CSS --}}
-    <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Tailwind CSS (di-build oleh Vite: npm run build) --}}
+    @vite('resources/css/app.css')
 
     {{-- Google Fonts --}}
     <link
         href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=Space+Mono&display=swap"
         rel="stylesheet">
 
-    {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('css/screening.css') }}">
 </head>
 
-<body style="background:#080C10; min-height:100vh; display:flex; align-items:center; justify-content:center">
+<body style="background:#080C10; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 0">
 
     <div class="w-full max-w-sm mx-4">
 
@@ -45,7 +42,7 @@
         <div class="rounded-2xl p-8"
             style="background:#0E1419; border:1px solid rgba(0,230,118,0.2)">
 
-            <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; margin-bottom:24px">
+            <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; margin-bottom:24px; color:#E8F0F7">
                 Masuk ke Akun
             </h2>
 
@@ -61,6 +58,8 @@
             <form method="POST" action="{{ route('login') }}">
                 @csrf
 
+                {{-- Quick login akun demo: hanya saat pengembangan (APP_ENV=local) --}}
+                @if(app()->environment('local'))
                 {{-- Role Selector --}}
                 <div class="form-group mb-6">
                     <label for="role">Pilih Role (Opsional)</label>
@@ -91,6 +90,7 @@
 
                     <div style="flex:1; height:1px; background:rgba(0,230,118,0.2)"></div>
                 </div>
+                @endif
 
                 {{-- Email atau Nomor HP --}}
                 <div class="form-group mb-4">
@@ -121,17 +121,15 @@
                 </div>
 
                 {{-- Remember Me --}}
-                <div class="flex items-center justify-between mb-6">
-                    <label class="flex items-center gap-2 text-sm cursor-pointer"
-                        style="color:#7A8D9E">
-
-                        <input type="checkbox" name="remember" class="rounded">
+                <div class="mb-6 space-y-2">
+                    <label class="flex w-fit items-center gap-2 text-sm cursor-pointer" style="color:#AAB7C4">
+                        <input type="checkbox" name="remember" class="rounded" style="accent-color:#00E676">
                         Ingat saya
                     </label>
 
-                    <span class="text-sm" style="color:#7A8D9E">
-                        Lupa password? Hubungi administrator.
-                    </span>
+                    <p class="text-xs" style="color:#7A8D9E">
+                        Lupa kata sandi? Hubungi fisioterapis atau admin.
+                    </p>
                 </div>
 
                 {{-- Submit --}}
@@ -149,6 +147,7 @@
     </div>
 
     {{-- ===================== JAVASCRIPT ===================== --}}
+    @if(app()->environment('local'))
     <script>
         const loginData = {
             admin: {
@@ -254,7 +253,7 @@
 
         document.head.appendChild(style);
     </script>
+    @endif
 
 </body>
 </html>
-```
