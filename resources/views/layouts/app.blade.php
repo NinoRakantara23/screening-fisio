@@ -16,8 +16,6 @@
         href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
         rel="stylesheet">
 
-    {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('css/screening.css') }}">
 
     @stack('styles')
 </head>
@@ -268,7 +266,7 @@
     <div class="ml-64 min-h-screen flex flex-col" id="main-content">
 
         {{-- ===================== TOPBAR ===================== --}}
-        <header class="sticky top-0 z-40 flex items-center justify-between px-7 h-16"
+        <header class="sticky top-0 z-40 flex items-center justify-between gap-3 px-4 md:px-7 h-16"
             style="background:#0E1419; border-bottom:1px solid rgba(0,230,118,0.15)">
 
             <div class="flex items-center gap-3">
@@ -317,33 +315,33 @@
 
         {{-- ===================== FLASH MESSAGES ===================== --}}
         @if(session('success'))
-            <div class="mx-7 mt-5 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
+            <div class="mx-4 md:mx-7 mt-5 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
                 style="background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.3); color:#00E676">
                 ✅ {{ session('success') }}
             </div>
         @endif
 
         @if(session('warning'))
-            <div class="mx-7 mt-5 px-4 py-3 rounded-xl text-sm"
+            <div class="mx-4 md:mx-7 mt-5 px-4 py-3 rounded-xl text-sm"
                 style="background:rgba(255,183,0,0.1); border:1px solid rgba(255,183,0,0.3); color:#FFB700">
                 ⚠️ {{ session('warning') }}
             </div>
         @endif
 
         @if(session('error'))
-            <div class="mx-7 mt-5 px-4 py-3 rounded-xl text-sm"
+            <div class="mx-4 md:mx-7 mt-5 px-4 py-3 rounded-xl text-sm"
                 style="background:rgba(255,68,68,0.1); border:1px solid rgba(255,68,68,0.3); color:#FF4444">
                 ❌ {{ session('error') }}
             </div>
         @endif
 
         {{-- ===================== PAGE CONTENT ===================== --}}
-        <main class="flex-1 p-7">
+        <main class="flex-1 p-4 md:p-7">
             @yield('content')
         </main>
 
         {{-- ===================== FOOTER ===================== --}}
-        <footer class="px-7 py-4 text-xs text-center"
+        <footer class="px-4 md:px-7 py-4 text-xs text-center"
             style="color:#7A8D9E; border-top:1px solid rgba(0,230,118,0.08)">
             FootScreen Pro © {{ date('Y') }} — Sistem Screening Fisioterapi Sepak Bola
         </footer>

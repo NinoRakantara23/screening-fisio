@@ -143,7 +143,7 @@
     </div>
 
     @if ($player)
-        <div class="mt-6 rounded-xl p-6" style="background:#0E1419; border:1px solid rgba(255,183,0,0.25)">
+        <div class="mx-auto mt-6 max-w-3xl rounded-xl p-6 md:p-8" style="background:#0E1419; border:1px solid rgba(255,183,0,0.25)">
             <h3 class="font-display text-lg tracking-widest mb-1" style="color:#FFB700">Akun Pemain</h3>
             <p class="text-sm mb-4" style="color:#AAB7C4">
                 Login: <span class="font-mono2">{{ $player->phone }}</span>.

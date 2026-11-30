@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/*
+ * Komponen FootScreen (form-group, btn-primary, panel-card, dst.).
+ * Ditaruh di layer components agar utilitas Tailwind di view (mb-4, py-3, px-6, ...)
+ * tetap bisa menimpanya, sama seperti perilaku Tailwind v3 dulu.
+ */
+@import './screening.css' layer(components);
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';

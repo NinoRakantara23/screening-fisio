@@ -136,11 +136,28 @@ class TestResult extends Model
         ][$this->test_type] ?? ucfirst((string) $this->test_type);
     }
 
+    /** Hasil ukur + rating (teks), dipakai PDF dan halaman yang tidak menampilkan badge terpisah. */
     public function getDisplayResultsAttribute(): array
+    {
+        $values = $this->display_measurements;
+
+        if ($this->test_type === 'speed') {
+            $values['Kriteria'] = $this->ratingLabel($this->rating);
+        } else {
+            foreach ($this->display_ratings as $label => $nilai) {
+                $values[$label === 'Rating' ? 'Rating' : $label . ' (rating)'] = $this->ratingLabel($nilai);
+            }
+        }
+
+        return array_filter($values, fn($value) => $value !== null && $value !== '');
+    }
+
+    /** Hasil ukur saja (tanpa rating), untuk halaman yang menampilkan rating sebagai badge. */
+    public function getDisplayMeasurementsAttribute(): array
     {
         $values = match ($this->test_type) {
             'endurance' => ['Jarak tempuh' => $this->distance !== null ? $this->distance . ' m' : null, 'Tingkatan' => $this->level],
-            'speed' => ['Waktu' => $this->time_seconds !== null ? $this->time_seconds . ' detik' : null, 'Skor' => $this->score !== null ? $this->score . '/5' : null, 'Kriteria' => $this->ratingLabel($this->rating)],
+            'speed' => ['Waktu' => $this->time_seconds !== null ? $this->time_seconds . ' detik' : null, 'Skor' => $this->score !== null ? $this->score . '/5' : null],
             'agility' => ['Rata-rata Hexagonal' => $this->hex_avg !== null ? $this->hex_avg . ' detik' : null, 'Waktu Illinois' => $this->ill_time !== null ? $this->ill_time . ' detik' : null],
             'strength' => ['Tekan tubuh' => $this->pushup_count !== null ? $this->pushup_count . ' kali' : null, 'Duduk-baring' => $this->situp_count !== null ? $this->situp_count . ' kali' : null],
             'power', 'flexibility' => ['Hasil terbaik' => $this->best !== null ? $this->best . ' cm' : null],
@@ -150,13 +167,6 @@ class TestResult extends Model
             'balance' => ['Skor gabungan kiri' => $this->composite_left, 'Skor gabungan kanan' => $this->composite_right],
             default => [],
         };
-
-        // Rating tampil untuk semua tipe tes yang menyimpan rating
-        if ($this->test_type !== 'speed') { // speed sudah menampilkan rating lewat 'Kriteria'
-            foreach ($this->display_ratings as $label => $nilai) {
-                $values[$label === 'Rating' ? 'Rating' : $label . ' (rating)'] = $nilai;
-            }
-        }
 
         return array_filter($values, fn($value) => $value !== null && $value !== '');
     }

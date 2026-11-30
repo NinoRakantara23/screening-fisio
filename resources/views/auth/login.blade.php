@@ -16,11 +16,9 @@
         href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=Space+Mono&display=swap"
         rel="stylesheet">
 
-    {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('css/screening.css') }}">
 </head>
 
-<body style="background:#080C10; min-height:100vh; display:flex; align-items:center; justify-content:center">
+<body style="background:#080C10; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 0">
 
     <div class="w-full max-w-sm mx-4">
 
@@ -123,17 +121,15 @@
                 </div>
 
                 {{-- Remember Me --}}
-                <div class="flex items-center justify-between mb-6">
-                    <label class="flex items-center gap-2 text-sm cursor-pointer"
-                        style="color:#7A8D9E">
-
-                        <input type="checkbox" name="remember" class="rounded">
+                <div class="mb-6 space-y-2">
+                    <label class="flex w-fit items-center gap-2 text-sm cursor-pointer" style="color:#AAB7C4">
+                        <input type="checkbox" name="remember" class="rounded" style="accent-color:#00E676">
                         Ingat saya
                     </label>
 
-                    <span class="text-sm" style="color:#7A8D9E">
-                        Lupa kata sandi? Hubungi fisioterapis/admin.
-                    </span>
+                    <p class="text-xs" style="color:#7A8D9E">
+                        Lupa kata sandi? Hubungi fisioterapis atau admin.
+                    </p>
                 </div>
 
                 {{-- Submit --}}

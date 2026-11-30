@@ -67,9 +67,9 @@ class PlayerPortalTest extends TestCase
             ->assertSee('Ntt')
             ->assertSee('23 tahun')
             ->assertSee('Laki-laki')
-            ->assertSee('160.0 cm')
-            ->assertSee('50.0 kg')
-            ->assertSee('0 Tes Tercatat')
+            ->assertSee('160,0 cm')
+            ->assertSee('50,0 kg')
+            ->assertSee('0 tes tercatat')
             ->assertDontSee('Edit Data')
             ->assertDontSee('Hapus');
 
