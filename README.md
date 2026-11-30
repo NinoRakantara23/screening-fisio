@@ -55,6 +55,21 @@ selama mengembangkan.
 
 Saat `APP_ENV=local`, halaman login menampilkan pilihan *Quick Login* untuk akun-akun ini.
 
+### Data demo
+
+Saat `APP_ENV=local`, `php artisan migrate --seed` juga mengisi data demo lewat `DemoSeeder`:
+10 atlet (8 putra, 2 putri) dengan 3 sesi screening masing-masing (10 tes per sesi, total 300 hasil tes)
+dan 2 assessment mental + 2 assessment taktik per atlet. Rating dihitung dengan rumus yang sama
+seperti form tes, dan hasilnya membaik dari sesi ke sesi supaya grafik progres terlihat.
+
+- **Mengembalikan data demo ke kondisi awal** (misalnya sebelum presentasi):
+  `php artisan migrate:fresh --seed`. Perintah ini **menghapus semua data** lalu mengisinya ulang.
+- **Akun pemain demo lain:** 6 atlet punya nomor HP `081200000102`, `…103`, `…104`, `…105`, `…106`,
+  dan `…109`. Login dengan nomor HP tersebut, kata sandi awal sama dengan nomor HP, lalu diminta
+  membuat kata sandi baru.
+- Assessment mental/taktik dibuat atas nama `pelatih@footscreen.com`, jadi tampil saat login sebagai pelatih.
+- Data demo tidak pernah dibuat di production (`APP_ENV=production`).
+
 ## Pengujian
 
 ```bash
