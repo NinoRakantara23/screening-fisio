@@ -1,4 +1,3 @@
-```blade
 {{-- resources/views/auth/login.blade.php --}}
 <!DOCTYPE html>
 <html lang="id">
@@ -9,8 +8,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login — FootScreen Pro</title>
 
-    {{-- Tailwind CSS --}}
-    <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Tailwind CSS (di-build oleh Vite: npm run build) --}}
+    @vite('resources/css/app.css')
 
     {{-- Google Fonts --}}
     <link
@@ -61,6 +60,8 @@
             <form method="POST" action="{{ route('login') }}">
                 @csrf
 
+                {{-- Quick login akun demo: hanya saat pengembangan (APP_ENV=local) --}}
+                @if(app()->environment('local'))
                 {{-- Role Selector --}}
                 <div class="form-group mb-6">
                     <label for="role">Pilih Role (Opsional)</label>
@@ -91,6 +92,7 @@
 
                     <div style="flex:1; height:1px; background:rgba(0,230,118,0.2)"></div>
                 </div>
+                @endif
 
                 {{-- Email atau Nomor HP --}}
                 <div class="form-group mb-4">
@@ -130,7 +132,7 @@
                     </label>
 
                     <span class="text-sm" style="color:#7A8D9E">
-                        Lupa password? Hubungi administrator.
+                        Lupa kata sandi? Hubungi fisioterapis/admin.
                     </span>
                 </div>
 
@@ -149,6 +151,7 @@
     </div>
 
     {{-- ===================== JAVASCRIPT ===================== --}}
+    @if(app()->environment('local'))
     <script>
         const loginData = {
             admin: {
@@ -254,7 +257,7 @@
 
         document.head.appendChild(style);
     </script>
+    @endif
 
 </body>
 </html>
-```

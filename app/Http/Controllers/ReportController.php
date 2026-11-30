@@ -205,13 +205,7 @@ class ReportController extends Controller
     public function athleteReport($id)
     {
         $athlete = Athlete::findOrFail($id);
-        $results = TestResult::where(function ($query) use ($athlete) {
-            $query->where('athlete_id', $athlete->id)
-                ->orWhere(function ($legacyQuery) use ($athlete) {
-                    $legacyQuery->whereNull('athlete_id')
-                        ->where('name', $athlete->name);
-                });
-        })->latest('test_date')->get();
+        $results = $athlete->constrainRecords(TestResult::query())->latest('test_date')->get();
 
         return view('report.athlete', [
             'athlete' => $athlete,

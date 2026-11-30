@@ -1,59 +1,99 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FootScreen Pro — Sistem Screening Fisioterapi Sepak Bola
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web untuk mencatat dan memantau kondisi atlet sepak bola: hasil tes fisik oleh
+fisioterapis, penilaian mental dan taktik oleh pelatih, serta portal baca-saja untuk pemain.
 
-## About Laravel
+Dibangun dengan **Laravel 12** (PHP 8.2), **MySQL/MariaDB**, **Tailwind CSS 4** (di-build lewat Vite),
+dan **dompdf** untuk laporan PDF.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur per peran
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Peran | Yang bisa dilakukan |
+|---|---|
+| **Admin** | Semua fitur di bawah. |
+| **Fisio** | Kelola data atlet; input 10 tes fisik (Yo-Yo, sprint 50 m, kelincahan, kekuatan, daya ledak, akurasi, reaksi, koordinasi, kelenturan, keseimbangan Y) dengan rating dihitung otomatis di server; laporan dengan filter posisi/tanggal, ekspor PDF & Excel; reset kata sandi akun pemain. |
+| **Pelatih** | Assessment mental (6 aspek) dan taktik (8 aspek) skala 1–5; laporan assessment PDF/CSV. |
+| **Pemain** | Dashboard pribadi (grade & progres), hasil fisioterapi, riwayat assessment, unduh laporan PDF, ubah kontak & data fisik. Hanya melihat data miliknya sendiri. |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Akun pemain dibuat otomatis saat fisio menambahkan atlet dengan nomor HP. Pemain login memakai
+nomor HP; kata sandi awal sama dengan nomor HP dan **wajib diganti saat login pertama**.
+Semua pengguna dapat mengganti kata sandinya lewat ikon 🔑 di samping nama pengguna.
 
-## Learning Laravel
+## Menjalankan di komputer lokal (XAMPP)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Prasyarat: XAMPP (PHP 8.2+, MySQL/MariaDB), [Composer](https://getcomposer.org), dan
+[Node.js](https://nodejs.org) 20+.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Jalankan **MySQL** dari XAMPP Control Panel, lalu buat database `ScreeningFisio` di phpMyAdmin.
+2. Dari folder proyek:
 
-## Laravel Sponsors
+   ```bash
+   composer install
+   copy .env.example .env         # lalu set DB_DATABASE=ScreeningFisio
+   php artisan key:generate
+   php artisan migrate --seed     # tabel + akun demo + 5 atlet contoh
+   php artisan storage:link
+   npm install
+   npm run build                  # wajib: membangun CSS Tailwind
+   php artisan serve
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. Buka <http://127.0.0.1:8000>.
 
-### Premium Partners
+Setelah setup pertama, cukup jalankan MySQL di XAMPP lalu `php artisan serve`.
+Jika mengubah tampilan (file Blade/CSS), jalankan `npm run build` lagi, atau `npm run dev`
+selama mengembangkan.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Akun demo (dari seeder)
 
-## Contributing
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | `admin@footscreen.com` | `password123` |
+| Fisio | `fisio@footscreen.com` | `password123` |
+| Pelatih | `pelatih@footscreen.com` | `password123` |
+| Pemain | `pemain@footscreen.com` | `password123` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Saat `APP_ENV=local`, halaman login menampilkan pilihan *Quick Login* untuk akun-akun ini.
 
-## Code of Conduct
+## Pengujian
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test
+```
 
-## Security Vulnerabilities
+Tes memakai database SQLite di memori, jadi data di MySQL tidak tersentuh.
+Panduan uji manual ada di [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md), dan suite uji
+end-to-end Playwright beserta laporan auditnya ada di [e2e-audit/](e2e-audit/README.md).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Memasang di server (production)
 
-## License
+Sebelum aplikasi dibuka untuk umum:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Di `.env`: `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL` sesuai domain.
+  `APP_DEBUG=false` mencegah detail error (path file, query, konfigurasi) tampil ke pengunjung.
+  `APP_ENV=production` juga menyembunyikan *Quick Login* di halaman login.
+- Ganti kata sandi semua akun demo, atau hapus akun yang tidak dipakai.
+- Jalankan:
+
+  ```bash
+  composer install --no-dev --optimize-autoloader
+  npm ci && npm run build
+  php artisan migrate --force
+  php artisan storage:link
+  php artisan config:cache && php artisan route:cache && php artisan view:cache
+  ```
+
+- Pastikan folder `storage/`, `bootstrap/cache/`, dan `public/uploads/` bisa ditulis oleh web server,
+  dan *document root* mengarah ke folder `public/`.
+
+## Struktur singkat
+
+| Lokasi | Isi |
+|---|---|
+| `app/Http/Controllers/` | `TestController` (10 tes fisik + perhitungan rating), `AthleteController`, `ReportController` (laporan fisio), `MentalController`/`TaktikController`/`ReportsController` (pelatih), `PlayerController` (portal pemain), `Auth/` (login & ganti kata sandi). |
+| `app/Models/TestResult.php` | Skala rating per jenis tes → skor 1–5, dipakai halaman fisio dan grade pemain. |
+| `app/Models/Athlete.php` | `constrainRecords()` — aturan data mana yang milik seorang atlet. |
+| `app/Http/Middleware/` | `CheckRole` (akses per peran), `EnsurePasswordChanged` (wajib ganti kata sandi awal). |
+| `routes/web.php` | Semua route beserta peran yang boleh mengaksesnya. |
+| `resources/views/` | Tampilan Blade; `forms/` untuk 10 form tes, `player/` untuk portal pemain. |
+| `ROLE_BASED_ACCESS.md` | Rincian hak akses tiap peran. |

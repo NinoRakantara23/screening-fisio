@@ -8,32 +8,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'FootScreen Pro') — Screening Fisioterapi</title>
 
-    {{-- Tailwind CSS CDN --}}
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            green: '#00E676',
-                            gdark: '#00C853',
-                            bg: '#080C10',
-                            surf: '#0E1419',
-                            surf2: '#141B22',
-                            surf3: '#1C252F',
-                            border: 'rgba(0,230,118,0.15)',
-                        }
-                    },
-                    fontFamily: {
-                        display: ['Bebas Neue', 'sans-serif'],
-                        mono2: ['Space Mono', 'monospace'],
-                        body: ['DM Sans', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    {{-- Tailwind CSS (di-build oleh Vite: npm run build) --}}
+    @vite('resources/css/app.css')
 
     {{-- Google Fonts --}}
     <link
@@ -56,7 +32,7 @@
         {{-- Logo --}}
         <div class="flex items-center gap-3 px-5 py-6"
             style="border-bottom:1px solid rgba(0,230,118,0.15)">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
                 style="background:#00E676">⚽</div>
 
             <div>
@@ -251,7 +227,7 @@
             <div class="flex items-center gap-3 rounded-xl p-3"
                 style="background:#141B22">
 
-                <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0"
                     style="background:linear-gradient(135deg,#00E676,#4FC3F7)">
                     {{ strtoupper(substr(auth()->user()->name ?? 'FT', 0, 2)) }}
                 </div>
@@ -266,9 +242,16 @@
                     </p>
                 </div>
 
+                <a href="{{ route('password.edit') }}"
+                    class="ml-auto text-xs hover:text-white transition-colors"
+                    style="color:#7A8D9E"
+                    title="Ganti Kata Sandi">
+                    🔑
+                </a>
+
                 <a href="{{ route('logout') }}"
                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-                    class="ml-auto text-xs hover:text-red-400 transition-colors"
+                    class="text-xs hover:text-red-400 transition-colors"
                     style="color:#7A8D9E"
                     title="Logout">
                     ↩
@@ -337,6 +320,13 @@
             <div class="mx-7 mt-5 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
                 style="background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.3); color:#00E676">
                 ✅ {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('warning'))
+            <div class="mx-7 mt-5 px-4 py-3 rounded-xl text-sm"
+                style="background:rgba(255,183,0,0.1); border:1px solid rgba(255,183,0,0.3); color:#FFB700">
+                ⚠️ {{ session('warning') }}
             </div>
         @endif
 

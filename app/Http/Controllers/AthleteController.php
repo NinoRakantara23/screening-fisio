@@ -55,10 +55,28 @@ class AthleteController extends Controller
 
         if ($isNewPlayer) {
             $player->email = $athlete->phone . '@pemain.footscreen.com';
-            $player->password = $athlete->phone;
+            $player->password = $athlete->phone; // kata sandi awal, wajib diganti saat login pertama
+            $player->must_change_password = true;
         }
 
         $player->save();
+    }
+
+    /** Kembalikan kata sandi akun pemain ke nomor HP-nya (untuk pemain yang lupa kata sandi). */
+    public function resetPlayerPassword(Athlete $athlete)
+    {
+        $player = User::where('athlete_id', $athlete->id)->where('role', 'pemain')->first();
+
+        if (!$player || !$player->phone) {
+            return back()->with('error', 'Atlet ini belum memiliki akun pemain dengan nomor HP.');
+        }
+
+        $player->update([
+            'password' => $player->phone,
+            'must_change_password' => true,
+        ]);
+
+        return back()->with('success', "Kata sandi akun {$player->name} dikembalikan ke nomor HP {$player->phone}. Pemain wajib menggantinya saat login.");
     }
 
     public function index()
@@ -69,7 +87,9 @@ class AthleteController extends Controller
 
     public function edit(Athlete $athlete)
     {
-        return view('athletes.edit', compact('athlete'));
+        $player = User::where('athlete_id', $athlete->id)->where('role', 'pemain')->first();
+
+        return view('athletes.edit', compact('athlete', 'player'));
     }
 
     public function store(Request $request)
@@ -128,7 +148,7 @@ class AthleteController extends Controller
 
             $message = 'Atlet berhasil ditambahkan!';
             if ($athlete->phone) {
-                $message .= ' Akun pemain dibuat; kata sandi awal sama dengan nomor HP.';
+                $message .= ' Akun pemain dibuat; kata sandi awal sama dengan nomor HP dan wajib diganti saat login pertama.';
             }
 
             return redirect()->route('athletes.index')->with('success', $message);
@@ -142,94 +162,26 @@ class AthleteController extends Controller
     public function show($id)
     {
         $athlete = Athlete::findOrFail($id);
-        $matchAthlete = function ($query) use ($athlete) {
-            $query->where('athlete_id', $athlete->id)
-                ->orWhere(function ($legacyQuery) use ($athlete) {
-                    $legacyQuery->whereNull('athlete_id')
-                        ->where('name', $athlete->name);
-                });
-        };
-        $testResults = TestResult::where($matchAthlete)->latest('test_date')->get();
-        $mentalAssessments = MentalAssessment::where($matchAthlete)->latest('assessment_date')->get();
-        $taktikAssessments = TaktikAssessment::where($matchAthlete)->latest('assessment_date')->get();
+        $testResults = $athlete->constrainRecords(TestResult::query())->latest('test_date')->get();
+        $mentalAssessments = $athlete->constrainRecords(MentalAssessment::query())->latest('assessment_date')->get();
+        $taktikAssessments = $athlete->constrainRecords(TaktikAssessment::query())->latest('assessment_date')->get();
 
         $latestByType = $testResults->groupBy('test_type')->map(fn($results) => $results->first());
-        $ratingScore = function ($rating): ?float {
-            if (!$rating) {
-                return null;
-            }
-
-            $rating = mb_strtolower(trim($rating));
-            return match (true) {
-                str_contains($rating, 'elite'),
-                str_contains($rating, 'excellent'),
-                str_contains($rating, 'luar biasa'),
-                str_contains($rating, 'baik sekali'),
-                str_contains($rating, 'sempurna'),
-                str_contains($rating, 'optimal') => 5.0,
-                str_contains($rating, 'good'),
-                str_contains($rating, 'above average'),
-                str_contains($rating, 'diatas rata'),
-                $rating === 'baik' => 4.0,
-                str_contains($rating, 'kurang sekali') => 1.0, // terendah, dicek sebelum 'kurang'
-                str_contains($rating, 'below'),
-                str_contains($rating, 'di bawah'),
-                str_contains($rating, 'dibawah'),
-                str_contains($rating, 'kurang'),
-                str_contains($rating, 'weak'),
-                str_contains($rating, 'fair') => 2.0, // Fair di bawah Average pada form Fleksibilitas
-                str_contains($rating, 'average'),
-                str_contains($rating, 'rata-rata'),
-                str_contains($rating, 'rata rata'),
-                str_contains($rating, 'cukup') => 3.0,
-                str_contains($rating, 'poor'),
-                str_contains($rating, 'miskin'),
-                str_contains($rating, 'rendah'),
-                str_contains($rating, 'abnormal') => 1.0,
-                default => null,
-            };
-        };
-        $averageScore = function (array $scores): ?float {
-            $scores = array_values(array_filter($scores, fn($score) => $score !== null));
-            return count($scores) ? round(array_sum($scores) / count($scores), 1) : null;
-        };
-        $coordination = $latestByType->get('coordination');
-        $balance = $latestByType->get('balance');
-        $coordinationScores = collect([$coordination?->steps50_result, $coordination?->steps100_result])
-            ->map(fn($result) => match (mb_strtolower((string) $result)) {
-                'normal' => 4.0,
-                'abnormal' => 2.0,
-                default => null,
-            })->all();
         $radarDefinitions = [
-            'endurance' => ['label' => 'YoYo', 'color' => '#00E676', 'score' => $ratingScore($latestByType->get('endurance')?->rating)],
-            'speed' => ['label' => 'Lari 50 meter', 'color' => '#FFD740', 'score' => $ratingScore($latestByType->get('speed')?->rating)],
-            'agility' => [
-                'label' => 'Kelincahan',
-                'color' => '#40C4FF',
-                'score' => $averageScore([
-                    $ratingScore($latestByType->get('agility')?->hex_rating),
-                    $ratingScore($latestByType->get('agility')?->ill_rating),
-                    $ratingScore($latestByType->get('agility')?->rating),
-                ])
-            ],
-            'strength' => [
-                'label' => 'Kekuatan',
-                'color' => '#FF6E6E',
-                'score' => $averageScore([
-                    $ratingScore($latestByType->get('strength')?->pushup_rating),
-                    $ratingScore($latestByType->get('strength')?->situp_rating),
-                    $ratingScore($latestByType->get('strength')?->rating),
-                ])
-            ],
-            'power' => ['label' => 'Daya ledak', 'color' => '#FFAB40', 'score' => $ratingScore($latestByType->get('power')?->rating)],
-            'accuracy' => ['label' => 'Akurasi', 'color' => '#26C6DA', 'score' => $ratingScore($latestByType->get('accuracy')?->rating)],
-            'reaction' => ['label' => 'Reaksi', 'color' => '#F06292', 'score' => $ratingScore($latestByType->get('reaction')?->rating)],
-            'coordination' => ['label' => 'Koordinasi', 'color' => '#B39DDB', 'score' => $averageScore($coordinationScores)],
-            'flexibility' => ['label' => 'Fleksibilitas', 'color' => '#AED581', 'score' => $ratingScore($latestByType->get('flexibility')?->rating)],
-            'balance' => ['label' => 'Keseimbangan', 'color' => '#FF8A65', 'score' => $ratingScore($balance?->std_composite ?? $balance?->rating)],
+            'endurance' => ['label' => 'YoYo', 'color' => '#00E676'],
+            'speed' => ['label' => 'Lari 50 meter', 'color' => '#FFD740'],
+            'agility' => ['label' => 'Kelincahan', 'color' => '#40C4FF'],
+            'strength' => ['label' => 'Kekuatan', 'color' => '#FF6E6E'],
+            'power' => ['label' => 'Daya ledak', 'color' => '#FFAB40'],
+            'accuracy' => ['label' => 'Akurasi', 'color' => '#26C6DA'],
+            'reaction' => ['label' => 'Reaksi', 'color' => '#F06292'],
+            'coordination' => ['label' => 'Koordinasi', 'color' => '#B39DDB'],
+            'flexibility' => ['label' => 'Fleksibilitas', 'color' => '#AED581'],
+            'balance' => ['label' => 'Keseimbangan', 'color' => '#FF8A65'],
         ];
-        $radarStats = collect($radarDefinitions)->values();
+        $radarStats = collect($radarDefinitions)
+            ->map(fn($definition, $type) => $definition + ['score' => $latestByType->get($type)?->rating_score])
+            ->values();
         $ratedTestCount = $radarStats->whereNotNull('score')->count();
 
         $testGroups = [

@@ -50,7 +50,7 @@
                             <tr style="border-bottom:1px solid rgba(0,230,118,0.08)">
                                 <td class="py-4 px-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+                                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
                                             style="background:rgba(0,230,118,0.2); color:#00E676">
                                             {{ strtoupper(substr($athlete->name, 0, 1)) }}
                                         </div>

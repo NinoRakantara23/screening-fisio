@@ -63,9 +63,10 @@ class PlayerSeeder extends Seeder
                     'name'       => $athlete->name,
                     'email'      => $phone . '@pemain.footscreen.com',
                     'phone'      => $phone,
-                    'password'   => $phone,
+                    'password'   => $phone, // kata sandi awal, wajib diganti saat login pertama
                     'role'       => 'pemain',
                     'athlete_id' => $athlete->id,
+                    'must_change_password' => true,
                 ]);
             });
 

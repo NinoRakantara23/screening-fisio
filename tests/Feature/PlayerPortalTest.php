@@ -49,6 +49,16 @@ class PlayerPortalTest extends TestCase
             'password' => '081234567890',
         ])->assertRedirect(route('player.dashboard'));
 
+        // Kata sandi awal (nomor HP) wajib diganti sebelum membuka halaman lain.
+        $this->assertTrue($player->must_change_password);
+        $this->get(route('player.tests'))->assertRedirect(route('password.edit'));
+        $this->put(route('password.update'), [
+            'current_password' => '081234567890',
+            'password' => 'RahasiaBaru123',
+            'password_confirmation' => 'RahasiaBaru123',
+        ])->assertRedirect(route('player.dashboard'));
+        $this->assertFalse($player->fresh()->must_change_password);
+
         $this->get(route('player.tests'))->assertOk();
         $this->get(route('player.profile'))
             ->assertOk()
@@ -81,7 +91,7 @@ class PlayerPortalTest extends TestCase
         $this->post(route('logout'));
         $this->post(route('login'), [
             'login' => '081398765432',
-            'password' => '081234567890',
+            'password' => 'RahasiaBaru123',
         ])->assertRedirect(route('player.dashboard'));
     }
 
@@ -164,5 +174,6 @@ class PlayerPortalTest extends TestCase
         $this->assertSame('pemain', $player->role);
         $this->assertSame('081234567890', $player->phone);
         $this->assertTrue(Hash::check('081234567890', $player->password));
+        $this->assertTrue($player->must_change_password);
     }
 }

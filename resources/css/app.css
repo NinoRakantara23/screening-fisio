@@ -4,8 +4,46 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../public/js/*.js';
+@source '../../app/**/*.php';
 
+/* Tema brand FootScreen (dulu ada di tailwind.config versi CDN) */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-brand-green: #00E676;
+    --color-brand-gdark: #00C853;
+    --color-brand-bg: #080C10;
+    --color-brand-surf: #0E1419;
+    --color-brand-surf2: #141B22;
+    --color-brand-surf3: #1C252F;
+    --color-brand-border: rgba(0, 230, 118, 0.15);
+
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono2: 'Space Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+
+    /* Samakan nilai bawaan dengan Tailwind v3 (versi CDN sebelumnya) */
+    --radius-sm: 0.125rem;
+    --default-ring-width: 3px;
+    --default-ring-color: rgb(59 130 246 / 0.5);
+}
+
+/* Kompatibilitas tampilan Tailwind v3 → v4 */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--color-gray-400);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
 }
