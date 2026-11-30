@@ -37,10 +37,6 @@
                     <div style="color:#7A8D9E" class="text-xs">Pelatih</div>
                     <div class="font-semibold">{{ $assessment->user->name ?? '-' }}</div>
                 </div>
-                <div>
-                    <div style="color:#7A8D9E" class="text-xs">Dibuat</div>
-                    <div class="font-semibold">{{ $assessment->created_at->format('d M Y') }}</div>
-                </div>
             </div>
         </div>
 
