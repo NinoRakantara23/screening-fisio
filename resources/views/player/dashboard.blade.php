@@ -64,7 +64,7 @@
                                 <td class="py-3 px-2">
                                     @if($rating) <x-rating-badge :rating="$rating" /> @else — @endif
                                 </td>
-                                <td class="py-3 px-2" style="color:#7A8D9E">{{ $result->test_date?->format('d M Y') ?? '-' }}</td>
+                                <td class="py-3 px-2 whitespace-nowrap" style="color:#7A8D9E">{{ $result->test_date?->format('d M Y') ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="py-8 text-center" style="color:#7A8D9E">Belum ada data tes.</td></tr>

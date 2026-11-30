@@ -44,7 +44,7 @@
         <div class="rounded-2xl p-8"
             style="background:#0E1419; border:1px solid rgba(0,230,118,0.2)">
 
-            <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; margin-bottom:24px">
+            <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; margin-bottom:24px; color:#E8F0F7">
                 Masuk ke Akun
             </h2>
 

@@ -9,6 +9,7 @@ use App\Models\TestResult;
 use App\Models\User;
 use App\Services\TestRatingCalculator;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -72,7 +73,8 @@ class DemoSeeder extends Seeder
         $coach = User::where('role', 'pelatih')->first();
         mt_srand(2026);
 
-        DB::transaction(function () use ($physio, $coach) {
+        // unguarded: agar created_at bisa diisi tanggal tes, bukan hari ini (dipakai statistik "hari ini" di dashboard)
+        Model::unguarded(fn() => DB::transaction(function () use ($physio, $coach) {
             foreach (self::ATHLETES as $profile) {
                 $quality = $profile['q'];
                 unset($profile['q']);
@@ -96,7 +98,7 @@ class DemoSeeder extends Seeder
                     $this->createTaktikAssessment($athlete, $coach, $date->addMinutes(30), $assessmentQuality);
                 }
             }
-        });
+        }));
 
         $this->command->info('🧪 Data demo: ' . count(self::ATHLETES) . ' atlet, ' . TestResult::count() . ' hasil tes, '
             . MentalAssessment::count() . ' assessment mental, ' . TaktikAssessment::count() . ' assessment taktik.');
@@ -137,6 +139,8 @@ class DemoSeeder extends Seeder
             'weight' => $athlete->weight,
             'phone' => $athlete->phone,
             'test_date' => $date,
+            'created_at' => $date,
+            'updated_at' => $date,
             'vital_td' => (110 + mt_rand(0, 20)) . '/' . (70 + mt_rand(0, 10)),
             'vital_suhu' => number_format(36.3 + mt_rand(0, 6) / 10, 1),
             'vital_nadi' => (string) mt_rand(62, 84),
@@ -227,6 +231,8 @@ class DemoSeeder extends Seeder
             'athlete_id' => $athlete->id,
             'name' => $athlete->name,
             'assessment_date' => $date,
+            'created_at' => $date,
+            'updated_at' => $date,
             'focus_note' => $scores['focus'] <= 2 ? 'Mudah kehilangan fokus di babak kedua.' : null,
             'anxiety_note' => $scores['anxiety'] <= 2 ? 'Terlihat tegang menjelang pertandingan penting.' : null,
             'overall_assessment' => $average >= 4
@@ -249,6 +255,8 @@ class DemoSeeder extends Seeder
             'athlete_id' => $athlete->id,
             'name' => $athlete->name,
             'assessment_date' => $date,
+            'created_at' => $date,
+            'updated_at' => $date,
             'positioning_note' => $scores['positioning'] <= 2 ? 'Sering terlambat kembali ke posisi saat transisi bertahan.' : null,
             'overall_assessment' => $average >= 4
                 ? 'Pemahaman taktik sangat baik dan cepat beradaptasi dengan instruksi.'

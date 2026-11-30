@@ -104,7 +104,7 @@
                     data
                 </p>
                 <div class="flex gap-2">
-                    {{ $athletes->links('pagination::tailwind') }}
+                    {{ $athletes->links() }}
                 </div>
             </div>
         @else
