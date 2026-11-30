@@ -184,6 +184,28 @@ class AthleteController extends Controller
             ->values();
         $ratedTestCount = $radarStats->whereNotNull('score')->count();
 
+        // Seri radar: kondisi atlet pada 3 tanggal tes terakhir (lama → baru). Tiap seri memakai skor
+        // terbaru setiap tes sampai tanggal tersebut, sehingga tes yang diambil di hari berbeda tetap terhitung.
+        $seriesColors = ['#4ADE80', '#F87171', '#60A5FA']; // hijau, merah, biru (terbaru)
+        $seriesDates = $testResults->pluck('test_date')->filter()
+            ->map(fn($date) => $date->format('Y-m-d'))->unique()->sortDesc()->take(3)->sort()->values();
+        $radarSeries = $seriesDates->map(function ($date, $index) use ($testResults, $radarDefinitions, $seriesColors, $seriesDates) {
+            $snapshot = $testResults
+                ->filter(fn($result) => $result->test_date && $result->test_date->format('Y-m-d') <= $date)
+                ->groupBy('test_type')
+                ->map(fn($results) => $results->sortByDesc('test_date')->first()->rating_score);
+            $scores = collect(array_keys($radarDefinitions))->map(fn($type) => $snapshot->get($type))->all();
+            $rated = array_filter($scores, fn($score) => $score !== null);
+
+            return [
+                'label' => \Carbon\Carbon::parse($date)->translatedFormat('d M Y'),
+                'color' => $seriesColors[3 - $seriesDates->count() + $index],
+                'scores' => $scores,
+                'average' => $rated ? round(array_sum($rated) / count($rated), 1) : null,
+                'latest' => $index === $seriesDates->count() - 1,
+            ];
+        });
+
         $testGroups = [
             'Daya tahan' => ['endurance'],
             'Kecepatan' => ['speed', 'reaction'],
@@ -217,6 +239,7 @@ class AthleteController extends Controller
             'mentalAssessments',
             'taktikAssessments',
             'radarStats',
+            'radarSeries',
             'ratedTestCount',
             'screeningStats',
             'completedTestTypes',

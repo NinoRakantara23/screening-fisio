@@ -40,111 +40,36 @@
 
     @if($isPhysio)
         @php
-            $centerX = 180;
-            $centerY = 148;
-            $radius = 88;
-            $labelRadius = 119;
-            $radarAngles = $radarStats->count()
-                ? $radarStats->keys()->map(fn($index) => -90 + (360 / $radarStats->count()) * $index)
-                : collect();
             $statColors = [
                 'Daya tahan' => '#00E676', 'Kecepatan' => '#FFD740', 'Kelincahan' => '#40C4FF',
                 'Kekuatan' => '#FF6E6E', 'Daya ledak' => '#FFAB40', 'Fungsional' => '#B39DDB',
             ];
-            $radarCoordinates = $radarStats->map(function ($stat, $index) use ($radarAngles, $centerX, $centerY, $radius, $labelRadius) {
-                $angle = deg2rad($radarAngles[$index]);
-                $valueRadius = $radius * (($stat['score'] ?? 0) / 5);
-                $labelX = $centerX + cos($angle) * $labelRadius;
-                $labelY = $centerY + sin($angle) * $labelRadius;
-
-                return [
-                    'x' => round($centerX + cos($angle) * $valueRadius, 1),
-                    'y' => round($centerY + sin($angle) * $valueRadius, 1),
-                    'labelX' => round($labelX, 1),
-                    'labelY' => round($labelY, 1),
-                    'anchor' => $labelX < ($centerX - 14) ? 'end' : ($labelX > ($centerX + 14) ? 'start' : 'middle'),
-                    'color' => $stat['color'],
-                    'label' => $stat['label'],
-                    'score' => $stat['score'],
-                ];
-            });
-            $radarPoints = $radarCoordinates->map(fn($point) => $point['x'] . ',' . $point['y'])->implode(' ');
-            $radarSegments = $radarCoordinates->filter(function ($point, $index) use ($radarCoordinates) {
-                $next = $radarCoordinates[($index + 1) % $radarCoordinates->count()];
-                return $point['score'] !== null && $next['score'] !== null;
-            });
             $averageScore = $radarStats->pluck('score')->filter(fn($score) => $score !== null)->avg();
         @endphp
 
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
             {{-- Radar --}}
-            <section class="card xl:col-span-2">
+            <section class="card xl:col-span-3">
                 <div class="mb-2 flex items-start justify-between gap-3">
                     <div>
                         <h3 class="card-title">Radar Performa</h3>
-                        <p class="mt-1 text-xs" style="color:#7A8D9E">Skor terbaru tiap tes, skala 1–5</p>
+                        <p class="mt-1 text-xs" style="color:#7A8D9E">
+                            Perbandingan {{ $radarSeries->count() }} sesi tes terakhir · skala 1–5 · klik legenda untuk menyembunyikan sesi
+                        </p>
                     </div>
                     <span class="chip" style="color:#00E676; background:rgba(0,230,118,0.12)">{{ $ratedTestCount }}/10 dinilai</span>
                 </div>
-                <div class="mx-auto w-full max-w-sm">
-                    <svg viewBox="0 0 360 300" role="img" aria-label="Radar performa 10 tes atlet pada skala 1 sampai 5"
-                        class="h-auto w-full overflow-visible">
-                        @foreach([20, 40, 60, 80, 100] as $ring)
-                            @php
-                                $ringPoints = $radarAngles->map(function ($angle) use ($ring, $centerX, $centerY, $radius) {
-                                    $r = $radius * $ring / 100;
-                                    return round($centerX + cos(deg2rad($angle)) * $r, 1) . ',' . round($centerY + sin(deg2rad($angle)) * $r, 1);
-                                })->implode(' ');
-                            @endphp
-                            <polygon points="{{ $ringPoints }}" fill="none"
-                                stroke="rgba(122,141,158,{{ $ring === 100 ? '0.45' : '0.18' }})" stroke-width="1" />
-                        @endforeach
-                        @foreach($radarAngles as $angle)
-                            <line x1="{{ $centerX }}" y1="{{ $centerY }}"
-                                x2="{{ round($centerX + cos(deg2rad($angle)) * $radius, 1) }}"
-                                y2="{{ round($centerY + sin(deg2rad($angle)) * $radius, 1) }}"
-                                stroke="rgba(122,141,158,0.25)" stroke-width="1" />
-                        @endforeach
-                        @if($ratedTestCount === $radarStats->count() && $ratedTestCount > 2)
-                            <polygon points="{{ $radarPoints }}" fill="rgba(0,230,118,0.12)" stroke="none" />
-                        @endif
-                        @foreach($radarSegments as $index => $point)
-                            @php($nextPoint = $radarCoordinates[($index + 1) % $radarCoordinates->count()])
-                            <line x1="{{ $point['x'] }}" y1="{{ $point['y'] }}" x2="{{ $nextPoint['x'] }}"
-                                y2="{{ $nextPoint['y'] }}" stroke="{{ $point['color'] }}" stroke-width="2.5"
-                                stroke-linecap="round" />
-                        @endforeach
-                        @foreach($radarCoordinates as $point)
-                            @if($point['score'] !== null)
-                                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="3.5" fill="#E8F0F7"
-                                    stroke="{{ $point['color'] }}" stroke-width="2">
-                                    <title>{{ $point['label'] }}: {{ number_format($point['score'], 1) }}/5</title>
-                                </circle>
-                            @endif
-                            <text x="{{ $point['labelX'] }}" y="{{ $point['labelY'] }}" text-anchor="{{ $point['anchor'] }}"
-                                dominant-baseline="middle" fill="{{ $point['score'] !== null ? '#C9D4DC' : '#5C6B76' }}"
-                                font-size="10">{{ $point['label'] }}</text>
-                        @endforeach
-                    </svg>
-                </div>
-                <div class="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
-                    @foreach($screeningStats as $stat)
-                        @php($color = $statColors[$stat['label']] ?? '#00E676')
-                        <div>
-                            <div class="mb-1 flex justify-between text-[11px]">
-                                <span style="color:#A9B4BE">{{ $stat['label'] }}</span>
-                                <span style="color:{{ $color }}">{{ $stat['completed'] }}/{{ $stat['total'] }}</span>
-                            </div>
-                            <div class="h-1.5 overflow-hidden rounded-full" style="background:#19232B">
-                                <div class="h-full rounded-full" style="width:{{ $stat['percentage'] }}%; background:{{ $color }}"></div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+                @if($radarSeries->isNotEmpty())
+                    <div class="mx-auto w-full max-w-2xl">
+                        <x-radar-chart :labels="$radarStats->pluck('label')->all()" :series="$radarSeries->all()" />
+                    </div>
+                @else
+                    <p class="py-16 text-center text-sm" style="color:#7A8D9E">Belum ada hasil tes untuk ditampilkan.</p>
+                @endif
             </section>
 
             {{-- Skor per tes --}}
-            <section class="card xl:col-span-3">
+            <section class="card flex flex-col xl:col-span-2">
                 <div class="mb-5 flex items-start justify-between gap-3">
                     <div>
                         <h3 class="card-title">Skor per Tes</h3>
@@ -173,6 +98,28 @@
                         </li>
                     @endforeach
                 </ul>
+
+                {{-- Cakupan tes per kelompok --}}
+                <div class="mt-auto pt-6">
+                    <p class="mb-3 pt-5 text-[11px] font-semibold uppercase tracking-wider"
+                        style="color:#7A8D9E; border-top:1px solid rgba(0,230,118,0.08)">Cakupan tes per kelompok</p>
+                    <div class="grid grid-cols-2 gap-x-5 gap-y-3">
+                        @foreach($screeningStats as $stat)
+                            @php
+                                $color = $statColors[$stat['label']] ?? '#00E676';
+                            @endphp
+                            <div>
+                                <div class="mb-1 flex justify-between text-[11px]">
+                                    <span style="color:#A9B4BE">{{ $stat['label'] }}</span>
+                                    <span style="color:{{ $color }}">{{ $stat['completed'] }}/{{ $stat['total'] }}</span>
+                                </div>
+                                <div class="h-1.5 overflow-hidden rounded-full" style="background:#19232B">
+                                    <div class="h-full rounded-full" style="width:{{ $stat['percentage'] }}%; background:{{ $color }}"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </section>
         </div>
 
