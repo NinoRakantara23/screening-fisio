@@ -57,6 +57,9 @@ Saat `APP_ENV=local`, halaman login menampilkan pilihan *Quick Login* untuk akun
 
 ### Data demo
 
+Untuk presentasi, cukup klik dua kali **`demo-reset.bat`** (isi ulang data demo) lalu **`demo-mulai.bat`**
+(menyalakan aplikasi dan membuka browser). Naskah urutan demo ada di [DEMO.md](DEMO.md).
+
 Saat `APP_ENV=local`, `php artisan migrate --seed` juga mengisi data demo lewat `DemoSeeder`:
 10 atlet (8 putra, 2 putri) dengan 3 sesi screening masing-masing (10 tes per sesi, total 300 hasil tes)
 dan 2 assessment mental + 2 assessment taktik per atlet. Rating dihitung dengan rumus yang sama
