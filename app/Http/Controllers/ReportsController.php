@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\MentalAssessment;
 use App\Models\TaktikAssessment;
 use Barryvdh\Dompdf\Facade\Pdf;
+use Illuminate\Support\Str;
 
 class ReportsController extends Controller
 {
@@ -53,74 +54,38 @@ class ReportsController extends Controller
             ->latest()
             ->get();
 
-        $filename = 'laporan_assessment_pelatih_' . auth()->user()->name . '_' . now()->format('Y-m-d') . '.csv';
+        $filename = 'laporan_assessment_pelatih_' . Str::slug(auth()->user()->name, '_') . '_' . now()->format('Y-m-d') . '.csv';
 
-        $callback = function () use ($mentalAssessments, $taktikAssessments) {
+        // Kolom aspek diambil dari daftar resmi di model, sehingga selalu sama dengan form assessment.
+        $sections = [
+            ['Assessment Mental', MentalAssessment::getCategories(), $mentalAssessments, []],
+            ['Assessment Taktik', TaktikAssessment::getCategories(), $taktikAssessments, ['formation_notes' => 'Catatan Formasi']],
+        ];
+
+        $callback = function () use ($sections) {
             $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF"); // BOM agar huruf Indonesia tampil benar di Excel
+            $put = fn(array $row) => fputcsv($handle, array_map([self::class, 'csvCell'], $row));
 
-            fputcsv($handle, ['Mental Assessments']);
-            fputcsv($handle, [
-                'Atlet',
-                'Tanggal Assessment',
-                'Fokus',
-                'Motivasi',
-                'Konsentrasi',
-                'Tekanan',
-                'Keyakinan',
-                'Kepemimpinan',
-                'Rata-rata Skor',
-                'Penilaian Keseluruhan',
-                'Rekomendasi'
-            ]);
+            foreach ($sections as $index => [$title, $aspects, $assessments, $extra]) {
+                if ($index > 0) {
+                    $put([]);
+                }
+                $put([$title]);
+                $put(['Atlet', 'Tanggal Assessment', ...array_values($aspects), 'Rata-rata Skor',
+                    'Penilaian Keseluruhan', 'Rekomendasi', ...array_values($extra)]);
 
-            foreach ($mentalAssessments as $assessment) {
-                fputcsv($handle, [
-                    $assessment->athlete?->name ?? '-',
-                    $assessment->assessment_date->format('d M Y H:i'),
-                    $assessment->fokus,
-                    $assessment->motivasi,
-                    $assessment->konsentrasi,
-                    $assessment->tekanan,
-                    $assessment->keyakinan,
-                    $assessment->kepemimpinan,
-                    $assessment->average_score,
-                    $assessment->overall_assessment,
-                    $assessment->recommendations,
-                ]);
-            }
-
-            fputcsv($handle, []);
-            fputcsv($handle, ['Taktik Assessments']);
-            fputcsv($handle, [
-                'Atlet',
-                'Tanggal Assessment',
-                'Pengambilan Keputusan',
-                'Pemahaman Taktik',
-                'Adaptasi',
-                'Komunikasi',
-                'Visi Bermain',
-                'Antisipasi',
-                'Rata-rata Skor',
-                'Penilaian Keseluruhan',
-                'Rekomendasi',
-                'Catatan Formasi'
-            ]);
-
-            foreach ($taktikAssessments as $assessment) {
-                fputcsv($handle, [
-                    $assessment->athlete?->name ?? '-',
-                    $assessment->assessment_date->format('d M Y H:i'),
-                    $assessment->pengambilan_keputusan,
-                    $assessment->pemahaman_taktik,
-                    $assessment->adaptasi,
-                    $assessment->komunikasi,
-                    $assessment->visi_bermain,
-                    $assessment->antisipasi,
-                    $assessment->average_score,
-                    $assessment->overall_assessment,
-                    $assessment->recommendations,
-                    $assessment->formation_notes,
-                ]);
+                foreach ($assessments as $assessment) {
+                    $put([
+                        $assessment->athlete?->name ?? $assessment->name ?? '-',
+                        $assessment->assessment_date?->format('d M Y H:i') ?? '-',
+                        ...array_map(fn($field) => $assessment->{$field}, array_keys($aspects)),
+                        number_format($assessment->average_score, 2, ',', ''),
+                        $assessment->overall_assessment,
+                        $assessment->recommendations,
+                        ...array_map(fn($field) => $assessment->{$field}, array_keys($extra)),
+                    ]);
+                }
             }
 
             fclose($handle);
@@ -128,7 +93,21 @@ class ReportsController extends Controller
 
         return response()->streamDownload($callback, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
+    }
+
+    /**
+     * Cegah "formula injection": teks yang diawali = + - @ (atau tab/enter) akan dijalankan
+     * sebagai rumus oleh Excel. Tambahkan tanda kutip satu agar dibaca sebagai teks biasa.
+     * Angka (mis. skor -1 atau 4.5) tidak diubah.
+     */
+    public static function csvCell($value)
+    {
+        if (is_string($value) && $value !== '' && !is_numeric($value)
+            && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }

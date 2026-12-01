@@ -37,11 +37,11 @@
     </div>
     <div class="form-group">
         <label>Tinggi Badan (cm)</label>
-        <input type="number" name="height" value="{{ old('height') }}" placeholder="cm">
+        <input type="number" name="height" value="{{ old('height') }}" placeholder="cm" step="0.1" min="0">
     </div>
     <div class="form-group">
         <label>Berat Badan (kg)</label>
-        <input type="number" name="weight" value="{{ old('weight') }}" placeholder="kg">
+        <input type="number" name="weight" value="{{ old('weight') }}" placeholder="kg" step="0.1" min="0">
     </div>
     <div class="form-group">
         <label>Jenis Kelamin <span class="text-red-400">*</span></label>
