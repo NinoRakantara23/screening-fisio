@@ -70,7 +70,7 @@
                 </thead>
                 <tbody>
                     @forelse($reports ?? [] as $report)
-                        <tr style="border-bottom:1px solid rgba(0,230,118,0.08)" class="hover:bg-[#141B22] transition-colors"
+                        <tr style="border-bottom:1px solid rgba(0,230,118,0.08)" class="hover:bg-brand-surf2 transition-colors"
                             data-athlete-id="{{ $report->athlete_id }}" data-athlete-name="{{ $report->athlete_name }}">
                             <td class="py-3 px-3 font-semibold whitespace-nowrap">{{ $report->athlete_name }}</td>
                             <td class="py-3 px-3"><span class="inline-block rounded px-2 py-1 text-xs font-semibold" style="background:rgba(79,195,247,0.1); color:#4FC3F7">{{ $report->position ?? '—' }}</span></td>

@@ -337,6 +337,29 @@
             </div>
         @endif
 
+        {{-- Pesan kesalahan validasi untuk form tes fisik (halaman lain menampilkan sendiri) --}}
+        @if($errors->any() && request()->routeIs('forms.*'))
+            <div id="formErrors" class="mx-4 md:mx-7 mt-5 px-4 py-3 rounded-xl text-sm" role="alert"
+                style="background:rgba(255,68,68,0.1); border:1px solid rgba(255,68,68,0.3); color:#FF4444">
+                <p class="font-semibold mb-1">❌ Data belum tersimpan. Periksa isian berikut:</p>
+                <ul class="list-disc pl-5 space-y-0.5">
+                    @foreach($errors->all() as $pesan)
+                        <li>{{ $pesan }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    @json($errors->keys()).forEach(function (nama) {
+                        document.querySelectorAll('[name="' + nama + '"]').forEach(function (el) {
+                            el.style.borderColor = '#FF4444';
+                            el.setAttribute('aria-invalid', 'true');
+                        });
+                    });
+                });
+            </script>
+        @endif
+
         {{-- ===================== PAGE CONTENT ===================== --}}
         <main class="flex-1 p-4 md:p-7">
             @yield('content')
@@ -361,6 +384,10 @@
 
     {{-- ===================== GLOBAL JS ===================== --}}
     <script src="{{ asset('js/screening.js') }}"></script>
+    <script>
+        // Jika halaman dipulihkan dari cache Back/Forward, muat ulang agar status login diperiksa server.
+        window.addEventListener('pageshow', function (e) { if (e.persisted) window.location.reload(); });
+    </script>
 
     @stack('scripts')
 

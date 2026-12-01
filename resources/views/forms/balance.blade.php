@@ -18,7 +18,7 @@
             <div class="form-group mt-2 max-w-xs">
                 <label>Panjang Tungkai (cm) <span class="text-red-400">*</span></label>
                 <input type="number" name="leg_length" id="legLength" value="{{ old('leg_length') }}" placeholder="cm"
-                    required>
+                    step="0.1" min="1" required>
             </div>
 
             <x-section-title title="Pengukuran Keseimbangan Y" />

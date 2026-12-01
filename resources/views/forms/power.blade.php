@@ -12,13 +12,13 @@
             <x-section-title title="Hasil Lompat Jauh Tanpa Awalan (3 Percobaan)" />
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div class="form-group"><label>Percobaan 1 (cm)</label><input type="number" name="try1"
-                        value="{{ old('try1') }}" placeholder="cm"></div>
+                        value="{{ old('try1') }}" placeholder="cm" step="0.1" min="0"></div>
                 <div class="form-group"><label>Percobaan 2 (cm)</label><input type="number" name="try2"
-                        value="{{ old('try2') }}" placeholder="cm"></div>
+                        value="{{ old('try2') }}" placeholder="cm" step="0.1" min="0"></div>
                 <div class="form-group"><label>Percobaan 3 (cm)</label><input type="number" name="try3"
-                        value="{{ old('try3') }}" placeholder="cm"></div>
+                        value="{{ old('try3') }}" placeholder="cm" step="0.1" min="0"></div>
                 <div class="form-group"><label>Hasil Terbaik (cm) <span class="text-red-400">*</span></label><input
-                        type="number" name="best" value="{{ old('best') }}" placeholder="cm" style="border-color:#00E676"
+                        type="number" name="best" value="{{ old('best') }}" placeholder="cm" step="0.1" min="0" style="border-color:#00E676"
                         required></div>
                 <div class="form-group"><label>Kategori Otomatis</label>
                     <input type="text" name="rating" id="powerRating" value="{{ old('rating') }}" readonly>
