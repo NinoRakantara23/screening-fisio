@@ -19,10 +19,10 @@ class SecurityHardeningTest extends TestCase
     private function user(string $role): User
     {
         return User::create([
-            'name' => ucfirst($role) . ' Uji',
+            'nama' => ucfirst($role) . ' Uji',
             'email' => $role . '@uji.test',
             'password' => 'password123',
-            'role' => $role,
+            'peran' => $role,
         ]);
     }
 
@@ -68,11 +68,11 @@ class SecurityHardeningTest extends TestCase
     public function test_coach_csv_export_does_not_emit_live_formulas(): void
     {
         $coach = $this->user('pelatih');
-        $athlete = Athlete::create(['name' => '=HYPERLINK("http://jahat.test","klik")']);
+        $athlete = Athlete::create(['nama' => '=HYPERLINK("http://jahat.test","klik")']);
         MentalAssessment::create([
-            'user_id' => $coach->id, 'athlete_id' => $athlete->id, 'name' => $athlete->name, 'assessment_date' => now(),
-            'confidence' => 4, 'focus' => 3, 'anxiety' => 2, 'motivation' => 5, 'team_spirit' => 4, 'pressure_handling' => 3,
-            'overall_assessment' => '@cmd', 'recommendations' => 'Latihan rutin',
+            'pengguna_id' => $coach->id, 'atlet_id' => $athlete->id, 'nama' => $athlete->nama, 'tanggal_penilaian' => now(),
+            'kepercayaan_diri' => 4, 'konsentrasi' => 3, 'kecemasan' => 2, 'motivasi' => 5, 'semangat_tim' => 4, 'penanganan_tekanan' => 3,
+            'penilaian_keseluruhan' => '@cmd', 'rekomendasi' => 'Latihan rutin',
         ]);
 
         $csv = $this->actingAs($coach)->get(route('reports.export.excel'))->assertOk()->streamedContent();
@@ -85,10 +85,10 @@ class SecurityHardeningTest extends TestCase
     public function test_coach_csv_export_contains_the_real_aspect_scores(): void
     {
         $coach = $this->user('pelatih');
-        $athlete = Athlete::create(['name' => 'Budi Santoso']);
+        $athlete = Athlete::create(['nama' => 'Budi Santoso']);
         MentalAssessment::create([
-            'user_id' => $coach->id, 'athlete_id' => $athlete->id, 'name' => $athlete->name, 'assessment_date' => now(),
-            'confidence' => 4, 'focus' => 3, 'anxiety' => 2, 'motivation' => 5, 'team_spirit' => 4, 'pressure_handling' => 1,
+            'pengguna_id' => $coach->id, 'atlet_id' => $athlete->id, 'nama' => $athlete->nama, 'tanggal_penilaian' => now(),
+            'kepercayaan_diri' => 4, 'konsentrasi' => 3, 'kecemasan' => 2, 'motivasi' => 5, 'semangat_tim' => 4, 'penanganan_tekanan' => 1,
         ]);
 
         $lines = array_map('str_getcsv', explode("\n", trim($this->actingAs($coach)->get(route('reports.export.excel'))->streamedContent())));
@@ -103,13 +103,13 @@ class SecurityHardeningTest extends TestCase
     {
         $physio = $this->user('fisio');
 
-        $power = $this->actingAs($physio)->get(route('forms.power'))->assertOk()->getContent();
-        foreach (['try1', 'try2', 'try3', 'best', 'height', 'weight'] as $field) {
-            $this->assertMatchesRegularExpression('/<input[^>]*name="' . $field . '"[^>]*step="0\.1"/s', $power, "$field harus menerima desimal");
+        $daya_ledak = $this->actingAs($physio)->get(route('forms.daya_ledak'))->assertOk()->getContent();
+        foreach (['percobaan1', 'percobaan2', 'percobaan3', 'hasil_terbaik'] as $field) {
+            $this->assertMatchesRegularExpression('/<input[^>]*name="' . $field . '"[^>]*step="0\.1"/s', $daya_ledak, "$field harus menerima desimal");
         }
 
-        $balance = $this->get(route('forms.balance'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/<input[^>]*name="leg_length"[^>]*step="0\.1"/s', $balance);
+        $keseimbangan = $this->get(route('forms.keseimbangan'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<input[^>]*name="panjang_tungkai"[^>]*step="0\.1"/s', $keseimbangan);
     }
 
     public function test_pages_are_not_stored_in_browser_cache(): void
@@ -126,12 +126,12 @@ class SecurityHardeningTest extends TestCase
     {
         $physio = $this->user('fisio');
 
-        $this->actingAs($physio)->from(route('forms.endurance'))
-            ->post(route('forms.endurance.store'), ['name' => 'Atlet Uji', 'gender' => 'putra', 'test_date' => now()->format('Y-m-d\TH:i')])
-            ->assertRedirect(route('forms.endurance'))
-            ->assertSessionHasErrors('distance');
+        $this->actingAs($physio)->from(route('forms.daya_tahan'))
+            ->post(route('forms.daya_tahan.store'), ['nama' => 'Atlet Uji', 'jenis_kelamin' => 'putra', 'tanggal_tes' => now()->format('Y-m-d\TH:i')])
+            ->assertRedirect(route('forms.daya_tahan'))
+            ->assertSessionHasErrors('jarak_tempuh');
 
-        $this->get(route('forms.endurance'))
+        $this->get(route('forms.daya_tahan'))
             ->assertOk()
             ->assertSee('Data belum tersimpan')
             ->assertSee('Kolom Jarak Tempuh wajib diisi.');

@@ -71,8 +71,8 @@ class ScreeningExcelExport
             $rating = $this->ratingFor($result);
             $cells = [
                 ['A' . $rowNumber, (string) $result->id, $rowStyle, 'n'],
-                ['B' . $rowNumber, (string) $result->name, $rowStyle],
-                ['C' . $rowNumber, (string) $result->test_type, $rowStyle],
+                ['B' . $rowNumber, (string) $result->nama, $rowStyle],
+                ['C' . $rowNumber, (string) $result->jenis_tes, $rowStyle],
                 ['D' . $rowNumber, $rating, $this->ratingStyle($rating)],
                 ['E' . $rowNumber, $result->created_at?->format('d/m/Y H:i') ?? '', $rowStyle],
             ];
@@ -124,21 +124,21 @@ class ScreeningExcelExport
 
     private function ratingFor(object $result): string
     {
-        return (string) ($result->rating
-            ?? $result->hex_rating
-            ?? $result->ill_rating
-            ?? $result->pushup_rating
-            ?? $result->situp_rating
+        return (string) ($result->penilaian
+            ?? $result->hexagonal_penilaian
+            ?? $result->illinois_penilaian
+            ?? $result->tekan_tubuh_penilaian
+            ?? $result->duduk_baring_penilaian
             ?? '-');
     }
 
     private function ratingStyle(string $rating): int
     {
         return match (mb_strtolower(trim($rating))) {
-            'good', 'excellent' => 6,
-            'baik', 'average', 'cukup' => 7,
-            'elite', 'optimal', 'baik sekali' => 8,
-            'below', 'poor', 'kurang', 'kurang sekali' => 9,
+            'good', 'excellent', 'sangat baik' => 6,
+            'baik', 'average', 'rata-rata', 'cukup' => 7,
+            'elite', 'elit', 'optimal', 'baik sekali' => 8,
+            'below', 'poor', 'kurang', 'kurang sekali', 'buruk', 'sangat buruk', 'di bawah rata-rata' => 9,
             default => 10,
         };
     }

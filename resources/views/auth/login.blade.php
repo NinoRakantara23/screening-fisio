@@ -62,10 +62,10 @@
                 @if(app()->environment('local'))
                 {{-- Role Selector --}}
                 <div class="form-group mb-6">
-                    <label for="role">Pilih Role (Opsional)</label>
+                    <label for="peran">Pilih Role (Opsional)</label>
 
                     <select
-                        id="role"
+                        id="peran"
                         onchange="fillLoginData(this.value)"
                         style="background:#141B22; border:1px solid rgba(0,230,118,0.2); color:#E8F0F7; width:100%; padding:12px; border-radius:8px; font-size:14px; cursor:pointer">
 

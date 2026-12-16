@@ -5,15 +5,15 @@
 
 @php
     $facts = [
-        'Usia' => $athlete->age ? $athlete->age . ' tahun' : null,
-        'Jenis Kelamin' => ['M' => 'Laki-laki', 'F' => 'Perempuan'][$athlete->gender] ?? null,
+        'Usia' => $athlete->usia ? $athlete->usia . ' tahun' : null,
+        'Jenis Kelamin' => ['M' => 'Laki-laki', 'F' => 'Perempuan'][$athlete->jenis_kelamin] ?? null,
         'Tempat, Tanggal Lahir' => collect([
-            $athlete->birth_place,
-            $athlete->birth_date ? \Carbon\Carbon::parse($athlete->birth_date)->translatedFormat('d M Y') : null,
+            $athlete->tempat_lahir,
+            $athlete->tanggal_lahir ? \Carbon\Carbon::parse($athlete->tanggal_lahir)->translatedFormat('d M Y') : null,
         ])->filter()->implode(', ') ?: null,
-        'Tinggi Badan' => $athlete->height ? number_format($athlete->height, 1, ',', '.') . ' cm' : null,
-        'Berat Badan' => $athlete->weight ? number_format($athlete->weight, 1, ',', '.') . ' kg' : null,
-        'Nomor HP' => $athlete->phone,
+        'Tinggi Badan' => $athlete->tinggi_badan ? number_format($athlete->tinggi_badan, 1, ',', '.') . ' cm' : null,
+        'Berat Badan' => $athlete->berat_badan ? number_format($athlete->berat_badan, 1, ',', '.') . ' kg' : null,
+        'Nomor HP' => $athlete->no_hp,
     ];
 @endphp
 
@@ -23,14 +23,14 @@
         <div class="flex items-center gap-4 lg:w-80 lg:shrink-0">
             <div class="w-20 h-20 shrink-0 rounded-2xl overflow-hidden flex items-center justify-center text-3xl font-bold"
                 style="background:#141B22; border:1px solid rgba(0,230,118,0.25); color:#00E676">
-                @if($athlete->photo)
-                    <img src="{{ asset($athlete->photo) }}" alt="{{ $athlete->name }}" class="w-full h-full object-cover">
+                @if($athlete->foto)
+                    <img src="{{ asset($athlete->foto) }}" alt="{{ $athlete->nama }}" class="w-full h-full object-cover">
                 @else
-                    {{ strtoupper(mb_substr($athlete->name, 0, 1)) }}
+                    {{ strtoupper(mb_substr($athlete->nama, 0, 1)) }}
                 @endif
             </div>
             <div class="min-w-0">
-                <h2 class="text-2xl font-bold leading-tight truncate" style="color:#E8F0F7">{{ $athlete->name }}</h2>
+                <h2 class="text-2xl font-bold leading-tight truncate" style="color:#E8F0F7">{{ $athlete->nama }}</h2>
                 <div class="mt-2 flex flex-wrap gap-2">
                     <span class="chip" style="color:#8AC7FF; background:rgba(79,195,247,0.12)">
                         {{ $athlete->display_position ?? 'Posisi belum diisi' }}

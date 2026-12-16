@@ -3,7 +3,7 @@ const { note, shot, statePath, watchPage } = require('../lib');
 const fs = require('fs');
 const path = require('path');
 
-const QA_FILE = path.join(__dirname, '..', 'qa-athletes.json');
+const QA_FILE = path.join(__dirname, '..', 'qa-atlet.json');
 const loadQA = () => (fs.existsSync(QA_FILE) ? JSON.parse(fs.readFileSync(QA_FILE, 'utf8')) : {});
 const saveQA = (o) => fs.writeFileSync(QA_FILE, JSON.stringify(o, null, 2));
 

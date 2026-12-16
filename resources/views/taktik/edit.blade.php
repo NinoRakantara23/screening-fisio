@@ -28,6 +28,7 @@
         <form action="{{ route('taktik.update', $assessment->id) }}" method="POST">
             @csrf
             @method('PUT')
+            <x-required-note />
 
             {{-- Identitas Atlet --}}
             <div style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.15)" class="rounded-lg p-4 mb-6">
@@ -37,11 +38,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="form-group">
                         <label>Pilih Atlet <span class="text-red-400">*</span></label>
-                        <select name="athlete_id" required>
+                        <select name="atlet_id" required>
                             <option value="">-- Pilih Atlet --</option>
                             @foreach ($athletes as $athlete)
-                                <option value="{{ $athlete->id }}" {{ $assessment->athlete_id == $athlete->id ? 'selected' : '' }}>
-                                    {{ $athlete->name }}
+                                <option value="{{ $athlete->id }}" {{ $assessment->atlet_id == $athlete->id ? 'selected' : '' }}>
+                                    {{ $athlete->nama }}
                                 </option>
                             @endforeach
                         </select>
@@ -49,8 +50,8 @@
 
                     <div class="form-group">
                         <label>Tanggal Assessment <span class="text-red-400">*</span></label>
-                        <input type="datetime-local" name="assessment_date"
-                            value="{{ $assessment->assessment_date->format('Y-m-d\TH:i') }}" required>
+                        <input type="datetime-local" name="tanggal_penilaian"
+                            value="{{ $assessment->tanggal_penilaian->format('Y-m-d\TH:i') }}" required>
                     </div>
                 </div>
             </div>
@@ -63,7 +64,7 @@
                 @foreach ($categories as $key => $label)
                     <div class="mb-5">
                         <div class="flex justify-between items-center mb-2">
-                            <label class="text-sm font-semibold">{{ $label }}</label>
+                            <label class="text-sm font-semibold">{{ $label }} <span class="text-red-400">*</span></label>
                             <span id="{{ $key }}_score" class="text-xs px-2 py-1 rounded"
                                 style="background:#00E67630; color:#00E676">
                                 {{ $assessment->$key ? $assessment->$key . '/5 · ' . ($scoreLabels[$key][$assessment->$key] ?? '') : '-' }}
@@ -73,7 +74,7 @@
                         <div class="grid grid-cols-5 gap-2 mb-2">
                             @for ($i = 1; $i <= 5; $i++)
                                 <label class="flex flex-col items-center gap-1 cursor-pointer">
-                                    <input type="radio" name="{{ $key }}" value="{{ $i }}" class="scale-rating"
+                                    <input type="radio" name="{{ $key }}" value="{{ $i }}" class="scale-rating" required
                                         onchange="updateScore('{{ $key }}', {{ $i }})" {{ $assessment->$key == $i ? 'checked' : '' }}>
                                     <span class="text-xs">{{ $i }}</span>
                                     <span class="text-[10px] leading-tight text-center">{{ $scoreLabels[$key][$i] }}</span>
@@ -81,9 +82,9 @@
                             @endfor
                         </div>
 
-                        <textarea name="{{ $key }}_note" rows="2" class="form-control"
+                        <textarea name="{{ $key }}_catatan" rows="2" class="form-control"
                             placeholder="Catatan untuk {{ strtolower($label) }}..."
-                            style="background:#0E1419; border:1px solid rgba(0,230,118,0.2); color:#fff">{{ $assessment->{$key . '_note'} ?? '' }}</textarea>
+                            style="background:#0E1419; border:1px solid rgba(0,230,118,0.2); color:#fff">{{ $assessment->{$key . '_catatan'} ?? '' }}</textarea>
                     </div>
                 @endforeach
             </div>
@@ -95,20 +96,20 @@
 
                 <div class="form-group mb-4">
                     <label>Penilaian Keseluruhan</label>
-                    <textarea name="overall_assessment" rows="4" class="form-control"
-                        placeholder="Tuliskan penilaian taktik keseluruhan atlet...">{{ $assessment->overall_assessment }}</textarea>
+                    <textarea name="penilaian_keseluruhan" rows="4" class="form-control"
+                        placeholder="Tuliskan penilaian taktik keseluruhan atlet...">{{ $assessment->penilaian_keseluruhan }}</textarea>
                 </div>
 
                 <div class="form-group mb-4">
                     <label>Rekomendasi Peningkatan</label>
-                    <textarea name="recommendations" rows="4" class="form-control"
-                        placeholder="Tuliskan rekomendasi untuk meningkatkan taktik atlet...">{{ $assessment->recommendations }}</textarea>
+                    <textarea name="rekomendasi" rows="4" class="form-control"
+                        placeholder="Tuliskan rekomendasi untuk meningkatkan taktik atlet...">{{ $assessment->rekomendasi }}</textarea>
                 </div>
 
                 <div class="form-group">
                     <label>Catatan Formasi & Taktik Khusus</label>
-                    <textarea name="formation_notes" rows="4" class="form-control"
-                        placeholder="Tuliskan catatan tentang formasi dan taktik khusus untuk atlet...">{{ $assessment->formation_notes }}</textarea>
+                    <textarea name="catatan_formasi" rows="4" class="form-control"
+                        placeholder="Tuliskan catatan tentang formasi dan taktik khusus untuk atlet...">{{ $assessment->catatan_formasi }}</textarea>
                 </div>
             </div>
 

@@ -17,30 +17,30 @@ class PlayerPortalTest extends TestCase
     public function test_adding_an_athlete_with_a_phone_creates_a_player_login(): void
     {
         $physio = User::create([
-            'name' => 'Fisioterapis',
+            'nama' => 'Fisioterapis',
             'email' => 'fisio@example.test',
             'password' => 'secret',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]);
 
         $this->actingAs($physio)
             ->post(route('athletes.store'), [
-                'name' => 'Aldo Pratama',
-                'birth_place' => 'Ntt',
-                'birth_date' => '2002-12-25',
-                'age' => 23,
-                'gender' => 'M',
-                'height' => 160,
-                'weight' => 50,
-                'phone' => '+62 812-3456-7890',
+                'nama' => 'Aldo Pratama',
+                'tempat_lahir' => 'Ntt',
+                'tanggal_lahir' => '2002-12-25',
+                'usia' => 23,
+                'jenis_kelamin' => 'M',
+                'tinggi_badan' => 160,
+                'berat_badan' => 50,
+                'no_hp' => '+62 812-3456-7890',
             ])
             ->assertRedirect(route('athletes.index'));
 
-        $athlete = Athlete::where('name', 'Aldo Pratama')->firstOrFail();
-        $player = User::where('athlete_id', $athlete->id)->firstOrFail();
+        $athlete = Athlete::where('nama', 'Aldo Pratama')->firstOrFail();
+        $player = User::where('atlet_id', $athlete->id)->firstOrFail();
 
-        $this->assertSame('pemain', $player->role);
-        $this->assertSame('081234567890', $player->phone);
+        $this->assertSame('pemain', $player->peran);
+        $this->assertSame('081234567890', $player->no_hp);
         $this->assertTrue(Hash::check('081234567890', $player->password));
 
         $this->post(route('logout'))->assertRedirect(route('login'));
@@ -50,14 +50,14 @@ class PlayerPortalTest extends TestCase
         ])->assertRedirect(route('player.dashboard'));
 
         // Kata sandi awal (nomor HP) wajib diganti sebelum membuka halaman lain.
-        $this->assertTrue($player->must_change_password);
+        $this->assertTrue($player->wajib_ganti_sandi);
         $this->get(route('player.tests'))->assertRedirect(route('password.edit'));
         $this->put(route('password.update'), [
             'current_password' => '081234567890',
             'password' => 'RahasiaBaru123',
             'password_confirmation' => 'RahasiaBaru123',
         ])->assertRedirect(route('player.dashboard'));
-        $this->assertFalse($player->fresh()->must_change_password);
+        $this->assertFalse($player->fresh()->wajib_ganti_sandi);
 
         $this->get(route('player.tests'))->assertOk();
         $this->get(route('player.profile'))
@@ -74,18 +74,18 @@ class PlayerPortalTest extends TestCase
             ->assertDontSee('Hapus');
 
         $this->put(route('player.profile.update'), [
-            'phone' => '081398765432',
-            'height' => null,
-            'weight' => null,
+            'no_hp' => '081398765432',
+            'tinggi_badan' => null,
+            'berat_badan' => null,
         ])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('athletes', [
+        $this->assertDatabaseHas('atlet', [
             'id' => $athlete->id,
-            'phone' => '081398765432',
+            'no_hp' => '081398765432',
         ]);
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseHas('pengguna', [
             'id' => $player->id,
-            'phone' => '081398765432',
+            'no_hp' => '081398765432',
         ]);
 
         $this->post(route('logout'));
@@ -97,83 +97,83 @@ class PlayerPortalTest extends TestCase
 
     public function test_player_only_sees_test_results_linked_to_their_athlete_id(): void
     {
-        $athlete = Athlete::create(['name' => 'Pemain Sama']);
-        $otherAthlete = Athlete::create(['name' => 'Pemain Sama']);
+        $athlete = Athlete::create(['nama' => 'Pemain Sama']);
+        $otherAthlete = Athlete::create(['nama' => 'Pemain Sama']);
         $player = User::create([
-            'name' => $athlete->name,
+            'nama' => $athlete->nama,
             'email' => '081234567890@pemain.footscreen.com',
-            'phone' => '081234567890',
+            'no_hp' => '081234567890',
             'password' => 'secret',
-            'role' => 'pemain',
-            'athlete_id' => $athlete->id,
+            'peran' => 'pemain',
+            'atlet_id' => $athlete->id,
         ]);
 
         TestResult::create([
-            'athlete_id' => $athlete->id,
-            'test_type' => 'speed',
-            'name' => $athlete->name,
-            'test_date' => '2026-11-17 10:00:00',
+            'atlet_id' => $athlete->id,
+            'jenis_tes' => 'kecepatan',
+            'nama' => $athlete->nama,
+            'tanggal_tes' => '2026-11-17 10:00:00',
         ]);
         TestResult::create([
-            'athlete_id' => $otherAthlete->id,
-            'test_type' => 'strength',
-            'name' => $otherAthlete->name,
-            'test_date' => '2026-11-17 11:00:00',
+            'atlet_id' => $otherAthlete->id,
+            'jenis_tes' => 'kekuatan',
+            'nama' => $otherAthlete->nama,
+            'tanggal_tes' => '2026-11-17 11:00:00',
         ]);
         TestResult::create([
-            'test_type' => 'agility',
-            'name' => $athlete->name,
-            'test_date' => '2026-11-17 12:00:00',
+            'jenis_tes' => 'kelincahan',
+            'nama' => $athlete->nama,
+            'tanggal_tes' => '2026-11-17 12:00:00',
         ]);
 
         $this->actingAs($player)
             ->get(route('player.tests'))
             ->assertOk()
             ->assertViewHas('latest', function ($latest) {
-                return $latest->has('speed')
-                    && !$latest->has('strength')
-                    && !$latest->has('agility');
+                return $latest->has('kecepatan')
+                    && !$latest->has('kekuatan')
+                    && !$latest->has('kelincahan');
             });
     }
 
     public function test_unambiguous_legacy_test_results_remain_visible(): void
     {
-        $athlete = Athlete::create(['name' => 'Atlet Lama']);
+        $athlete = Athlete::create(['nama' => 'Atlet Lama']);
         $player = User::create([
-            'name' => $athlete->name,
+            'nama' => $athlete->nama,
             'email' => '081234567890@pemain.footscreen.com',
-            'phone' => '081234567890',
+            'no_hp' => '081234567890',
             'password' => 'secret',
-            'role' => 'pemain',
-            'athlete_id' => $athlete->id,
+            'peran' => 'pemain',
+            'atlet_id' => $athlete->id,
         ]);
 
         TestResult::create([
-            'test_type' => 'speed',
-            'name' => $athlete->name,
-            'test_date' => '2026-11-17 10:00:00',
+            'jenis_tes' => 'kecepatan',
+            'nama' => $athlete->nama,
+            'tanggal_tes' => '2026-11-17 10:00:00',
         ]);
 
         $this->actingAs($player)
             ->get(route('player.tests'))
             ->assertOk()
-            ->assertViewHas('latest', fn($latest) => $latest->has('speed'));
+            ->assertViewHas('latest', fn($latest) => $latest->has('kecepatan'));
     }
 
     public function test_player_seeder_creates_logins_for_existing_athletes_with_phones(): void
     {
         $athlete = Athlete::create([
-            'name' => 'Atlet Lama',
-            'phone' => '+62 812-3456-7890',
+            'nama' => 'Atlet Lama',
+            'no_hp' => '+62 812-3456-7890',
         ]);
 
         $this->seed(PlayerSeeder::class);
 
-        $player = User::where('athlete_id', $athlete->id)->firstOrFail();
+        $player = User::where('atlet_id', $athlete->id)->firstOrFail();
 
-        $this->assertSame('pemain', $player->role);
-        $this->assertSame('081234567890', $player->phone);
+        $this->assertSame('pemain', $player->peran);
+        $this->assertSame('081234567890', $player->no_hp);
         $this->assertTrue(Hash::check('081234567890', $player->password));
-        $this->assertTrue($player->must_change_password);
+        $this->assertTrue($player->wajib_ganti_sandi);
     }
 }

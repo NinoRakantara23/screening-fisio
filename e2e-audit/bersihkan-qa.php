@@ -11,24 +11,24 @@ $FOTO_LAMA = [
     '1790878768_WhatsApp Image 2026-10-02 at 01.18.57.jpeg',
 ];
 
-$idsAtlet = DB::table('athletes')->where('name', 'like', 'QA_TEST_%')->pluck('id')->all();
+$idsAtlet = DB::table('atlet')->where('nama', 'like', 'QA_TEST_%')->pluck('id')->all();
 
-$idsTes = DB::table('test_results')
+$idsTes = DB::table('hasil_tes')
     ->where(function ($q) use ($idsAtlet) {
-        $q->whereIn('athlete_id', $idsAtlet)->orWhere('name', 'like', 'QA_TEST_%');
+        $q->whereIn('atlet_id', $idsAtlet)->orWhere('nama', 'like', 'QA_TEST_%');
     })->pluck('id')->all();
 
-$idsMental = DB::table('mental_assessments')
+$idsMental = DB::table('penilaian_mental')
     ->where(function ($q) use ($idsAtlet) {
-        $q->whereIn('athlete_id', $idsAtlet)->orWhere('name', 'like', 'QA_TEST_%');
+        $q->whereIn('atlet_id', $idsAtlet)->orWhere('nama', 'like', 'QA_TEST_%');
     })->pluck('id')->all();
 
-$idsTaktik = DB::table('taktik_assessments')
+$idsTaktik = DB::table('penilaian_taktik')
     ->where(function ($q) use ($idsAtlet) {
-        $q->whereIn('athlete_id', $idsAtlet)->orWhere('name', 'like', 'QA_TEST_%');
+        $q->whereIn('atlet_id', $idsAtlet)->orWhere('nama', 'like', 'QA_TEST_%');
     })->pluck('id')->all();
 
-$idsUser = DB::table('users')->where('email', 'qa_test_user@example.com')->pluck('id')->all();
+$idsUser = DB::table('pengguna')->where('email', 'qa_test_user@example.com')->pluck('id')->all();
 
 echo "Dihapus (hard delete, hanya baris QA_TEST_):\n";
 echo '  test_results        : ' . count($idsTes) . "\n";
@@ -37,11 +37,11 @@ echo '  taktik_assessments  : ' . count($idsTaktik) . "\n";
 echo '  athletes            : ' . count($idsAtlet) . "\n";
 echo '  users (qa_test_user): ' . count($idsUser) . "\n";
 
-DB::table('test_results')->whereIn('id', $idsTes)->delete();
-DB::table('mental_assessments')->whereIn('id', $idsMental)->delete();
-DB::table('taktik_assessments')->whereIn('id', $idsTaktik)->delete();
-DB::table('athletes')->whereIn('id', $idsAtlet)->delete();
-DB::table('users')->whereIn('id', $idsUser)->delete();
+DB::table('hasil_tes')->whereIn('id', $idsTes)->delete();
+DB::table('penilaian_mental')->whereIn('id', $idsMental)->delete();
+DB::table('penilaian_taktik')->whereIn('id', $idsTaktik)->delete();
+DB::table('atlet')->whereIn('id', $idsAtlet)->delete();
+DB::table('pengguna')->whereIn('id', $idsUser)->delete();
 
 $berkas = glob(__DIR__ . '/../public/uploads/athletes/*') ?: [];
 $hapusBerkas = 0;
@@ -56,16 +56,16 @@ echo '  berkas foto dihapus : ' . $hapusBerkas . "\n\n";
 
 // Verifikasi sisa
 $sisa = [
-    'athletes' => DB::table('athletes')->where('name', 'like', 'QA_TEST_%')->count(),
-    'test_results' => DB::table('test_results')->where('name', 'like', 'QA_TEST_%')->count(),
-    'mental' => DB::table('mental_assessments')->where('name', 'like', 'QA_TEST_%')->count(),
-    'taktik' => DB::table('taktik_assessments')->where('name', 'like', 'QA_TEST_%')->count(),
-    'users' => DB::table('users')->where('email', 'qa_test_user@example.com')->count(),
+    'athletes' => DB::table('atlet')->where('nama', 'like', 'QA_TEST_%')->count(),
+    'test_results' => DB::table('hasil_tes')->where('nama', 'like', 'QA_TEST_%')->count(),
+    'mental' => DB::table('penilaian_mental')->where('nama', 'like', 'QA_TEST_%')->count(),
+    'taktik' => DB::table('penilaian_taktik')->where('nama', 'like', 'QA_TEST_%')->count(),
+    'users' => DB::table('pengguna')->where('email', 'qa_test_user@example.com')->count(),
 ];
 echo "Sisa QA_TEST_ per tabel: " . json_encode($sisa) . "\n";
-echo 'Total atlet aktif: ' . DB::table('athletes')->whereNull('deleted_at')->count()
-    . ' | hasil tes aktif: ' . DB::table('test_results')->whereNull('deleted_at')->count()
-    . ' | user: ' . DB::table('users')->count() . "\n";
+echo 'Total atlet aktif: ' . DB::table('atlet')->whereNull('deleted_at')->count()
+    . ' | hasil tes aktif: ' . DB::table('hasil_tes')->whereNull('deleted_at')->count()
+    . ' | user: ' . DB::table('pengguna')->count() . "\n";
 echo "Isi public/uploads/athletes:\n";
 foreach ((glob(__DIR__ . '/../public/uploads/athletes/*') ?: []) as $f) {
     echo '  ' . basename($f) . "\n";

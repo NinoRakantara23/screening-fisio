@@ -86,7 +86,7 @@
             <td class="meta">
                 <b>FootScreen Pro</b><br>
                 Dicetak {{ now()->translatedFormat('d F Y, H:i') }} WIB<br>
-                oleh {{ auth()->user()->name }}
+                oleh {{ auth()->user()->nama }}
             </td>
         </tr>
     </table>
@@ -106,10 +106,10 @@
                 <tbody>
                     @foreach ($assessments as $assessment)
                         <tr>
-                            <td class="cell name">{{ $assessment->athlete?->name ?? $assessment->name ?? '-' }}</td>
-                            <td class="cell">{{ $assessment->assessment_date->translatedFormat('d M Y') }}<br><span class="muted">Pukul {{ $assessment->assessment_date->format('H:i') }}</span></td>
-                            <td class="cell num-cell"><span class="score">{{ number_format((float) $assessment->average_score, 2, ',', '') }}</span> <small>/ 5</small></td>
-                            <td class="cell">{{ $assessment->overall_assessment ?: '—' }}</td>
+                            <td class="cell name">{{ $assessment->athlete?->nama ?? $assessment->nama ?? '-' }}</td>
+                            <td class="cell">{{ $assessment->tanggal_penilaian->translatedFormat('d M Y') }}<br><span class="muted">Pukul {{ $assessment->tanggal_penilaian->format('H:i') }}</span></td>
+                            <td class="cell num-cell"><span class="skor">{{ number_format((float) $assessment->average_score, 2, ',', '') }}</span> <small>/ 5</small></td>
+                            <td class="cell">{{ $assessment->penilaian_keseluruhan ?: '—' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

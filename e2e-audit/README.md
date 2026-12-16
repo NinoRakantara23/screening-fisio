@@ -48,6 +48,44 @@ di luar 2 foto lama.
 
 **JANGAN jalankan skrip ini di database produksi.**
 
+## Skrip browser per fase (`browser/`)
+
+Pengujian menyeluruh di browser dan dari sisi keamanan, terpisah dari suite `tests/` di atas. Skrip
+memakai Playwright dari folder ini (jalankan `npm install` di `e2e-audit/` sekali). Setiap skrip
+mencetak `LULUS`/`GAGAL` per pemeriksaan dan menyimpan ringkasan di `browser/hasil/` (di-ignore).
+
+| Skrip | Isi |
+|---|---|
+| `fase1.cjs` | Semua halaman untuk 4 peran (laptop + HP 390 px), akses tanpa login, header keamanan, CSRF, file rahasia |
+| `fase2.cjs` | Alur kerja fisio & pelatih, XSS, unggah file berbahaya, akses data antar-pelatih |
+| `fase3.cjs` | Portal pemain, wajib ganti sandi, sandi lemah, blokir login (butuh atlet HP `081299990002` dari fase 2) |
+| `fase4.cjs` | Batas 5 kali login salah, pesan error login tidak membocorkan akun |
+| `logbook-run.cjs` + `logbook-extra.cjs` | 37 skenario logbook bagian Fisioterapi, dengan screenshot bukti di `browser/hasil/logbook/bukti/` |
+
+Skrip **membuat dan mengubah data** (atlet uji, tes, kata sandi) dan membutuhkan data demo, yaitu
+akun `*@footscreen.com` dan atlet ID 1. Jalankan hanya di laptop, dengan langkah:
+
+Jalankan di **Command Prompt (CMD)**; tanda `<` dan `>` tidak berlaku di PowerShell.
+
+```bat
+:: 1. cadangkan database (dari folder proyek)
+C:\xampp\mysql\bin\mysqldump -u root ScreeningFisio > cadangan.sql
+:: 2. isi data demo (MENGOSONGKAN database), lalu siapkan akun pelatih kedua (ketik exit setelah muncul JSON)
+php artisan migrate:fresh --seed
+php artisan tinker e2e-audit/browser/setup-uji.php
+:: 3. jalankan satu per satu, beri jeda ±62 detik di antaranya (throttle login)
+cd e2e-audit/browser
+node fase1.cjs
+node fase2.cjs
+node fase3.cjs
+node fase4.cjs
+:: 4. kembalikan database (foto uji yang tersisa di public\uploads\athletes dihapus manual)
+cd ..\..
+C:\xampp\mysql\bin\mysql -u root ScreeningFisio < cadangan.sql
+```
+
+Untuk logbook: ulangi langkah 2, lalu `node logbook-run.cjs` dan `node logbook-extra.cjs`, lalu langkah 4.
+
 ## Berkas lain
 
 - `verify-perbaikan.js` — verifikasi HTTP cepat perbaikan T1-T9: `node verify-perbaikan.js`

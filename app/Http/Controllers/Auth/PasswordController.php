@@ -24,7 +24,7 @@ class PasswordController extends Controller
                 'required',
                 'confirmed',
                 'different:current_password',
-                Rule::notIn(array_filter([$user->phone])), // kata sandi awal pemain = nomor HP
+                Rule::notIn(array_filter([$user->no_hp])), // kata sandi awal pemain = nomor HP
                 Password::min(8)->letters()->numbers(),
             ],
         ], [
@@ -41,7 +41,7 @@ class PasswordController extends Controller
 
         $user->update([
             'password' => $request->input('password'),
-            'must_change_password' => false,
+            'wajib_ganti_sandi' => false,
         ]);
 
         return redirect()->route($user->homeRoute())->with('success', 'Kata sandi berhasil diganti.');

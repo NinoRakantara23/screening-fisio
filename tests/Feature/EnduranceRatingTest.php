@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Athlete;
 use App\Models\TestResult;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,14 +15,14 @@ class EnduranceRatingTest extends TestCase
     public function test_endurance_rating_is_derived_from_distance_and_not_the_submitted_rating(): void
     {
         $physio = User::create([
-            'name' => 'Fisioterapis',
+            'nama' => 'Fisioterapis',
             'email' => 'fisio@example.test',
             'password' => 'secret',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]);
 
         $this->actingAs($physio)
-            ->get(route('forms.endurance'))
+            ->get(route('forms.daya_tahan'))
             ->assertOk()
             ->assertSee('Penilaian Otomatis')
             ->assertSee('Sangat Baik')
@@ -29,28 +30,29 @@ class EnduranceRatingTest extends TestCase
             ->assertSee('readonly');
 
         $cases = [
-            2401 => 'Elite',
-            2400 => 'Excellent',
-            2000 => 'Excellent',
-            1999 => 'Good',
-            1520 => 'Good',
-            1519 => 'Average',
-            1040 => 'Average',
-            1039 => 'Below Average',
-            520 => 'Below Average',
-            519 => 'Very Poor',
+            2401 => 'Elit',
+            2400 => 'Sangat Baik',
+            2000 => 'Sangat Baik',
+            1999 => 'Baik',
+            1520 => 'Baik',
+            1519 => 'Rata-rata',
+            1040 => 'Rata-rata',
+            1039 => 'Di Bawah Rata-rata',
+            520 => 'Di Bawah Rata-rata',
+            519 => 'Sangat Buruk',
         ];
 
-        foreach ($cases as $distance => $expectedRating) {
-            $this->post(route('forms.endurance.store'), [
-                'name' => 'Atlet Tes',
-                'gender' => 'putra',
-                'test_date' => '2026-11-17 10:00:00',
-                'distance' => $distance,
-                'rating' => 'Manual Rating',
-            ])->assertRedirect(route('forms.endurance'));
+        $athlete = Athlete::create(['nama' => 'Atlet Tes', 'jenis_kelamin' => 'M']);
 
-            $this->assertSame($expectedRating, TestResult::latest('id')->value('rating'));
+        foreach ($cases as $distance => $expectedRating) {
+            $this->post(route('forms.daya_tahan.store'), [
+                'atlet_id' => $athlete->id,
+                'tanggal_tes' => '2026-11-17 10:00:00',
+                'jarak_tempuh' => $distance,
+                'penilaian' => 'Manual Rating',
+            ])->assertRedirect(route('forms.daya_tahan'));
+
+            $this->assertSame($expectedRating, TestResult::latest('id')->value('penilaian'));
         }
     }
 }

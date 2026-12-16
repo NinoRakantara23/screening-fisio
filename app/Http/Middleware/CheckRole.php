@@ -20,7 +20,7 @@ class CheckRole
             return redirect()->route('login');
         }
 
-        if (in_array(Auth::user()->role, $roles) || Auth::user()->role === 'admin') {
+        if (in_array(Auth::user()->peran, $roles) || Auth::user()->peran === 'admin') {
             return $next($request);
         }
 

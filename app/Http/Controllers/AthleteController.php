@@ -22,17 +22,17 @@ class AthleteController extends Controller
 
         $phone = User::normalizePhone($phone);
         Validator::make(
-            ['phone' => $phone],
+            ['no_hp' => $phone],
             [
-                'phone' => [
+                'no_hp' => [
                     'required',
                     'regex:/^0[0-9]{8,14}$/',
-                    Rule::unique('users', 'phone')->ignore($player?->id),
+                    Rule::unique('pengguna', 'no_hp')->ignore($player?->id),
                 ],
             ],
             [
-                'phone.regex' => 'Nomor HP harus berupa nomor Indonesia yang valid.',
-                'phone.unique' => 'Nomor HP tersebut sudah digunakan akun lain.',
+                'no_hp.regex' => 'Nomor HP harus berupa nomor Indonesia yang valid.',
+                'no_hp.unique' => 'Nomor HP tersebut sudah digunakan akun lain.',
             ]
         )->validate();
 
@@ -41,22 +41,22 @@ class AthleteController extends Controller
 
     private function syncPlayerAccount(Athlete $athlete): void
     {
-        if (!$athlete->phone) {
+        if (!$athlete->no_hp) {
             return;
         }
 
-        $player = User::firstOrNew(['athlete_id' => $athlete->id]);
+        $player = User::firstOrNew(['atlet_id' => $athlete->id]);
         $isNewPlayer = !$player->exists;
         $player->fill([
-            'name' => $athlete->name,
-            'phone' => $athlete->phone,
-            'role' => 'pemain',
+            'nama' => $athlete->nama,
+            'no_hp' => $athlete->no_hp,
+            'peran' => 'pemain',
         ]);
 
         if ($isNewPlayer) {
-            $player->email = $athlete->phone . '@pemain.footscreen.com';
-            $player->password = $athlete->phone; // kata sandi awal, wajib diganti saat login pertama
-            $player->must_change_password = true;
+            $player->email = $athlete->no_hp . '@pemain.footscreen.com';
+            $player->password = $athlete->no_hp; // kata sandi awal, wajib diganti saat login pertama
+            $player->wajib_ganti_sandi = true;
         }
 
         $player->save();
@@ -65,29 +65,29 @@ class AthleteController extends Controller
     /** Kembalikan kata sandi akun pemain ke nomor HP-nya (untuk pemain yang lupa kata sandi). */
     public function resetPlayerPassword(Athlete $athlete)
     {
-        $player = User::where('athlete_id', $athlete->id)->where('role', 'pemain')->first();
+        $player = User::where('atlet_id', $athlete->id)->where('peran', 'pemain')->first();
 
-        if (!$player || !$player->phone) {
+        if (!$player || !$player->no_hp) {
             return back()->with('error', 'Atlet ini belum memiliki akun pemain dengan nomor HP.');
         }
 
         $player->update([
-            'password' => $player->phone,
-            'must_change_password' => true,
+            'password' => $player->no_hp,
+            'wajib_ganti_sandi' => true,
         ]);
 
-        return back()->with('success', "Kata sandi akun {$player->name} dikembalikan ke nomor HP {$player->phone}. Pemain wajib menggantinya saat login.");
+        return back()->with('success', "Kata sandi akun {$player->nama} dikembalikan ke nomor HP {$player->no_hp}. Pemain wajib menggantinya saat login.");
     }
 
     public function index()
     {
-        $athletes = Athlete::orderBy('name')->paginate(15);
+        $athletes = Athlete::orderBy('nama')->paginate(15);
         return view('athletes.index', compact('athletes'));
     }
 
     public function edit(Athlete $athlete)
     {
-        $player = User::where('athlete_id', $athlete->id)->where('role', 'pemain')->first();
+        $player = User::where('atlet_id', $athlete->id)->where('peran', 'pemain')->first();
 
         return view('athletes.edit', compact('athlete', 'player'));
     }
@@ -96,39 +96,39 @@ class AthleteController extends Controller
     {
         try {
             $data = $request->validate([
-                'name' => 'required|string|max:100',
-                'birth_place' => 'nullable|string|max:100',
-                'birth_date' => 'nullable|date|before_or_equal:today',
-                'age' => 'nullable|integer',
-                'gender' => 'nullable|string',
-                'position' => 'nullable|in:' . implode(',', Athlete::POSITIONS),
-                'height' => 'nullable|numeric',
-                'weight' => 'nullable|numeric',
-                'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\s().-]+$/'],
-                'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'nama' => 'required|string|max:100',
+                'tempat_lahir' => 'nullable|string|max:100',
+                'tanggal_lahir' => 'nullable|date|before_or_equal:today',
+                'usia' => 'nullable|integer',
+                'jenis_kelamin' => 'nullable|in:M,F',
+                'posisi' => 'nullable|in:' . implode(',', Athlete::POSITIONS),
+                'tinggi_badan' => 'nullable|numeric',
+                'berat_badan' => 'nullable|numeric',
+                'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\s().-]+$/'],
+                'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             ], [
-                'name.required' => 'Nama lengkap wajib diisi.',
-                'name.max' => 'Nama lengkap maksimal 100 karakter.',
-                'birth_place.max' => 'Tempat lahir maksimal 100 karakter.',
-                'birth_date.date' => 'Format tanggal lahir tidak valid.',
-                'birth_date.before_or_equal' => 'Tanggal lahir tidak boleh melewati hari ini.',
-                'age.integer' => 'Usia harus berupa angka bulat.',
-                'height.numeric' => 'Tinggi badan harus berupa angka.',
-                'weight.numeric' => 'Berat badan harus berupa angka.',
-                'phone.regex' => 'Format nomor HP tidak valid.',
-                'photo.image' => 'Foto harus berupa file gambar.',
-                'photo.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau GIF.',
-                'photo.max' => 'Ukuran foto maksimal 2 MB.',
+                'nama.required' => 'Nama lengkap wajib diisi.',
+                'nama.max' => 'Nama lengkap maksimal 100 karakter.',
+                'tempat_lahir.max' => 'Tempat lahir maksimal 100 karakter.',
+                'tanggal_lahir.date' => 'Format tanggal lahir tidak valid.',
+                'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melewati hari ini.',
+                'usia.integer' => 'Usia harus berupa angka bulat.',
+                'tinggi_badan.numeric' => 'Tinggi badan harus berupa angka.',
+                'berat_badan.numeric' => 'Berat badan harus berupa angka.',
+                'no_hp.regex' => 'Format nomor HP tidak valid.',
+                'foto.image' => 'Foto harus berupa file gambar.',
+                'foto.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau GIF.',
+                'foto.max' => 'Ukuran foto maksimal 2 MB.',
             ]);
 
-            $data['phone'] = $this->normalizedPhone($data['phone'] ?? null);
+            $data['no_hp'] = $this->normalizedPhone($data['no_hp'] ?? null);
 
             // Handle photo upload
-            if ($request->hasFile('photo')) {
-                $photo = $request->file('photo');
+            if ($request->hasFile('foto')) {
+                $photo = $request->file('foto');
                 $photoName = Str::uuid() . '.' . $photo->extension();
                 $photo->move(public_path('uploads/athletes'), $photoName);
-                $data['photo'] = 'uploads/athletes/' . $photoName;
+                $data['foto'] = 'uploads/athletes/' . $photoName;
             }
 
             $athlete = DB::transaction(function () use ($data) {
@@ -142,12 +142,12 @@ class AthleteController extends Controller
                 return response()->json([
                     'success' => true,
                     'athlete' => $athlete,
-                    'player_account_created' => (bool) $athlete->phone,
+                    'player_account_created' => (bool) $athlete->no_hp,
                 ]);
             }
 
             $message = 'Atlet berhasil ditambahkan!';
-            if ($athlete->phone) {
+            if ($athlete->no_hp) {
                 $message .= ' Akun pemain dibuat; kata sandi awal sama dengan nomor HP dan wajib diganti saat login pertama.';
             }
 
@@ -162,38 +162,38 @@ class AthleteController extends Controller
     public function show($id)
     {
         $athlete = Athlete::findOrFail($id);
-        $testResults = $athlete->constrainRecords(TestResult::query())->latest('test_date')->get();
-        $mentalAssessments = $athlete->constrainRecords(MentalAssessment::query())->latest('assessment_date')->get();
-        $taktikAssessments = $athlete->constrainRecords(TaktikAssessment::query())->latest('assessment_date')->get();
+        $testResults = $athlete->constrainRecords(TestResult::query())->latest('tanggal_tes')->get();
+        $mentalAssessments = $athlete->constrainRecords(MentalAssessment::query())->latest('tanggal_penilaian')->get();
+        $taktikAssessments = $athlete->constrainRecords(TaktikAssessment::query())->latest('tanggal_penilaian')->get();
 
-        $latestByType = $testResults->groupBy('test_type')->map(fn($results) => $results->first());
+        $latestByType = $testResults->groupBy('jenis_tes')->map(fn($results) => $results->first());
         $radarDefinitions = [
-            'endurance' => ['label' => 'YoYo', 'color' => '#00E676'],
-            'speed' => ['label' => 'Lari 50 meter', 'color' => '#FFD740'],
-            'agility' => ['label' => 'Kelincahan', 'color' => '#40C4FF'],
-            'strength' => ['label' => 'Kekuatan', 'color' => '#FF6E6E'],
-            'power' => ['label' => 'Daya ledak', 'color' => '#FFAB40'],
-            'accuracy' => ['label' => 'Akurasi', 'color' => '#26C6DA'],
-            'reaction' => ['label' => 'Reaksi', 'color' => '#F06292'],
-            'coordination' => ['label' => 'Koordinasi', 'color' => '#B39DDB'],
-            'flexibility' => ['label' => 'Fleksibilitas', 'color' => '#AED581'],
-            'balance' => ['label' => 'Keseimbangan', 'color' => '#FF8A65'],
+            'daya_tahan' => ['label' => 'YoYo', 'color' => '#00E676'],
+            'kecepatan' => ['label' => 'Lari 50 meter', 'color' => '#FFD740'],
+            'kelincahan' => ['label' => 'Kelincahan', 'color' => '#40C4FF'],
+            'kekuatan' => ['label' => 'Kekuatan', 'color' => '#FF6E6E'],
+            'daya_ledak' => ['label' => 'Daya ledak', 'color' => '#FFAB40'],
+            'akurasi' => ['label' => 'Akurasi', 'color' => '#26C6DA'],
+            'reaksi' => ['label' => 'Reaksi', 'color' => '#F06292'],
+            'koordinasi' => ['label' => 'Koordinasi', 'color' => '#B39DDB'],
+            'kelenturan' => ['label' => 'Fleksibilitas', 'color' => '#AED581'],
+            'keseimbangan' => ['label' => 'Keseimbangan', 'color' => '#FF8A65'],
         ];
         $radarStats = collect($radarDefinitions)
-            ->map(fn($definition, $type) => $definition + ['score' => $latestByType->get($type)?->rating_score])
+            ->map(fn($definition, $type) => $definition + ['skor' => $latestByType->get($type)?->rating_score])
             ->values();
-        $ratedTestCount = $radarStats->whereNotNull('score')->count();
+        $ratedTestCount = $radarStats->whereNotNull('skor')->count();
 
         // Seri radar: kondisi atlet pada 3 tanggal tes terakhir (lama → baru). Tiap seri memakai skor
         // terbaru setiap tes sampai tanggal tersebut, sehingga tes yang diambil di hari berbeda tetap terhitung.
         $seriesColors = ['#4ADE80', '#F87171', '#60A5FA']; // hijau, merah, biru (terbaru)
-        $seriesDates = $testResults->pluck('test_date')->filter()
+        $seriesDates = $testResults->pluck('tanggal_tes')->filter()
             ->map(fn($date) => $date->format('Y-m-d'))->unique()->sortDesc()->take(3)->sort()->values();
         $radarSeries = $seriesDates->map(function ($date, $index) use ($testResults, $radarDefinitions, $seriesColors, $seriesDates) {
             $snapshot = $testResults
-                ->filter(fn($result) => $result->test_date && $result->test_date->format('Y-m-d') <= $date)
-                ->groupBy('test_type')
-                ->map(fn($results) => $results->sortByDesc('test_date')->first()->rating_score);
+                ->filter(fn($result) => $result->tanggal_tes && $result->tanggal_tes->format('Y-m-d') <= $date)
+                ->groupBy('jenis_tes')
+                ->map(fn($results) => $results->sortByDesc('tanggal_tes')->first()->rating_score);
             $scores = collect(array_keys($radarDefinitions))->map(fn($type) => $snapshot->get($type))->all();
             $rated = array_filter($scores, fn($score) => $score !== null);
 
@@ -207,14 +207,14 @@ class AthleteController extends Controller
         });
 
         $testGroups = [
-            'Daya tahan' => ['endurance'],
-            'Kecepatan' => ['speed', 'reaction'],
-            'Kelincahan' => ['agility'],
-            'Kekuatan' => ['strength'],
-            'Daya ledak' => ['power'],
-            'Fungsional' => ['accuracy', 'coordination', 'flexibility', 'balance'],
+            'Daya tahan' => ['daya_tahan'],
+            'Kecepatan' => ['kecepatan', 'reaksi'],
+            'Kelincahan' => ['kelincahan'],
+            'Kekuatan' => ['kekuatan'],
+            'Daya ledak' => ['daya_ledak'],
+            'Fungsional' => ['akurasi', 'koordinasi', 'kelenturan', 'keseimbangan'],
         ];
-        $completedTypes = $testResults->pluck('test_type')->unique();
+        $completedTypes = $testResults->pluck('jenis_tes')->unique();
         $screeningStats = collect($testGroups)->map(function ($types, $label) use ($completedTypes) {
             $completed = $completedTypes->intersect($types)->count();
 
@@ -226,7 +226,7 @@ class AthleteController extends Controller
             ];
         })->values();
         $completedTestTypes = $completedTypes->count();
-        $latestTestDate = $testResults->first()?->test_date;
+        $latestTestDate = $testResults->first()?->tanggal_tes;
 
         // Return JSON if requested via AJAX
         if (request()->wantsJson()) {
@@ -249,55 +249,55 @@ class AthleteController extends Controller
     public function update(Request $request, Athlete $athlete)
     {
         try {
-            $player = User::where('athlete_id', $athlete->id)->first();
+            $player = User::where('atlet_id', $athlete->id)->first();
             $data = $request->validate([
-                'name' => 'required|string|max:255',
-                'birth_place' => 'nullable|string|max:100',
-                'birth_date' => 'nullable|date|before_or_equal:today',
-                'age' => 'nullable|integer|min:0|max:100',
-                'gender' => 'nullable|in:M,F',
-                'position' => ['required', Rule::in(Athlete::POSITIONS)],
-                'height' => 'nullable|numeric|min:0',
-                'weight' => 'nullable|numeric|min:0',
-                'phone' => [
+                'nama' => 'required|string|max:255',
+                'tempat_lahir' => 'nullable|string|max:100',
+                'tanggal_lahir' => 'nullable|date|before_or_equal:today',
+                'usia' => 'nullable|integer|min:0|max:100',
+                'jenis_kelamin' => 'nullable|in:M,F',
+                'posisi' => ['required', Rule::in(Athlete::POSITIONS)],
+                'tinggi_badan' => 'nullable|numeric|min:0',
+                'berat_badan' => 'nullable|numeric|min:0',
+                'no_hp' => [
                     $player ? 'required' : 'nullable',
                     'string',
                     'max:20',
                     'regex:/^[0-9+\s().-]+$/',
                 ],
-                'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             ], [
-                'name.required' => 'Nama lengkap wajib diisi.',
-                'name.max' => 'Nama lengkap maksimal 255 karakter.',
-                'birth_place.max' => 'Tempat lahir maksimal 100 karakter.',
-                'birth_date.date' => 'Format tanggal lahir tidak valid.',
-                'birth_date.before_or_equal' => 'Tanggal lahir tidak boleh melewati hari ini.',
-                'age.integer' => 'Usia harus berupa angka bulat.',
-                'position.required' => 'Posisi wajib dipilih.',
-                'position.in' => 'Posisi yang dipilih tidak valid.',
-                'height.numeric' => 'Tinggi badan harus berupa angka.',
-                'height.min' => 'Tinggi badan tidak boleh kurang dari 0.',
-                'weight.numeric' => 'Berat badan harus berupa angka.',
-                'weight.min' => 'Berat badan tidak boleh kurang dari 0.',
-                'phone.max' => 'Nomor telepon maksimal 20 karakter.',
-                'phone.required' => 'Nomor HP wajib diisi untuk akun pemain.',
-                'phone.regex' => 'Format nomor HP tidak valid.',
-                'photo.image' => 'Foto harus berupa file gambar.',
-                'photo.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau GIF.',
-                'photo.max' => 'Ukuran foto maksimal 2 MB.',
+                'nama.required' => 'Nama lengkap wajib diisi.',
+                'nama.max' => 'Nama lengkap maksimal 255 karakter.',
+                'tempat_lahir.max' => 'Tempat lahir maksimal 100 karakter.',
+                'tanggal_lahir.date' => 'Format tanggal lahir tidak valid.',
+                'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melewati hari ini.',
+                'usia.integer' => 'Usia harus berupa angka bulat.',
+                'posisi.required' => 'Posisi wajib dipilih.',
+                'posisi.in' => 'Posisi yang dipilih tidak valid.',
+                'tinggi_badan.numeric' => 'Tinggi badan harus berupa angka.',
+                'tinggi_badan.min' => 'Tinggi badan tidak boleh kurang dari 0.',
+                'berat_badan.numeric' => 'Berat badan harus berupa angka.',
+                'berat_badan.min' => 'Berat badan tidak boleh kurang dari 0.',
+                'no_hp.max' => 'Nomor telepon maksimal 20 karakter.',
+                'no_hp.required' => 'Nomor HP wajib diisi untuk akun pemain.',
+                'no_hp.regex' => 'Format nomor HP tidak valid.',
+                'foto.image' => 'Foto harus berupa file gambar.',
+                'foto.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau GIF.',
+                'foto.max' => 'Ukuran foto maksimal 2 MB.',
             ]);
 
-            $data['phone'] = $this->normalizedPhone($data['phone'] ?? null, $player);
+            $data['no_hp'] = $this->normalizedPhone($data['no_hp'] ?? null, $player);
 
-            if ($request->hasFile('photo')) {
-                if ($athlete->photo && str_starts_with($athlete->photo, 'uploads/athletes/') && file_exists(public_path($athlete->photo))) {
-                    unlink(public_path($athlete->photo));
+            if ($request->hasFile('foto')) {
+                if ($athlete->foto && str_starts_with($athlete->foto, 'uploads/athletes/') && file_exists(public_path($athlete->foto))) {
+                    unlink(public_path($athlete->foto));
                 }
 
-                $photo = $request->file('photo');
+                $photo = $request->file('foto');
                 $photoName = Str::uuid() . '.' . $photo->extension();
                 $photo->move(public_path('uploads/athletes'), $photoName);
-                $data['photo'] = 'uploads/athletes/' . $photoName;
+                $data['foto'] = 'uploads/athletes/' . $photoName;
             }
 
             DB::transaction(function () use ($athlete, $data) {
@@ -321,7 +321,13 @@ class AthleteController extends Controller
     public function destroy($id)
     {
         $athlete = Athlete::findOrFail($id);
-        $athlete->delete();
+
+        // Akun pemain ikut dihapus: kalau tidak, ia masih bisa login (lalu 403 di semua halaman)
+        // dan nomor HP-nya tetap terpakai sehingga atlet tidak bisa didaftarkan ulang.
+        DB::transaction(function () use ($athlete) {
+            User::where('atlet_id', $athlete->id)->where('peran', 'pemain')->delete();
+            $athlete->delete();
+        });
 
         return redirect()->route('athletes.index')->with('success', 'Atlet dihapus!');
     }

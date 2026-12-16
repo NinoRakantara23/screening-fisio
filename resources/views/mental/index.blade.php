@@ -27,10 +27,10 @@
                     @foreach ($assessments as $assessment)
                         <tr style="border-bottom: 1px solid rgba(0,230,118,0.1)">
                             <td class="px-4 py-3">
-                                <div class="font-semibold">{{ $assessment->name }}</div>
-                                <div class="text-xs" style="color:#7A8D9E">{{ $assessment->user->name ?? '-' }}</div>
+                                <div class="font-semibold">{{ $assessment->nama }}</div>
+                                <div class="text-xs" style="color:#7A8D9E">{{ $assessment->user->nama ?? '-' }}</div>
                             </td>
-                            <td class="px-4 py-3">{{ $assessment->assessment_date->format('d M Y H:i') }}</td>
+                            <td class="px-4 py-3">{{ $assessment->tanggal_penilaian->format('d M Y H:i') }}</td>
                             <td class="px-4 py-3 text-center">
                                 <span class="px-3 py-1 rounded-full text-xs font-semibold"
                                     style="background:rgba(0,230,118,0.1); color:#00E676">

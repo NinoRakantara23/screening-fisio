@@ -10,13 +10,13 @@
         <div class="flex items-center gap-4">
             <div class="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold"
                 style="background:rgba(0,230,118,0.1); color:#00E676">
-                {{ strtoupper(mb_substr($athlete->name, 0, 2)) }}
+                {{ strtoupper(mb_substr($athlete->nama, 0, 2)) }}
             </div>
             <div>
                 <h2 class="text-2xl font-bold">Halo, {{ $firstName }} 👋</h2>
                 <p class="text-sm" style="color:#7A8D9E">
-                    Posisi: <strong class="text-white">{{ $athlete->position ?? '-' }}</strong> ·
-                    Usia: <strong class="text-white">{{ $athlete->age ?? '-' }} Tahun</strong> ·
+                    Posisi: <strong class="text-white">{{ $athlete->posisi ?? '-' }}</strong> ·
+                    Usia: <strong class="text-white">{{ $athlete->usia ?? '-' }} Tahun</strong> ·
                     Tes terakhir: <strong class="text-white">{{ $lastTest?->format('d M Y') ?? '-' }}</strong>
                 </p>
             </div>
@@ -64,7 +64,7 @@
                                 <td class="py-3 px-2">
                                     @if($rating) <x-rating-badge :rating="$rating" /> @else — @endif
                                 </td>
-                                <td class="py-3 px-2 whitespace-nowrap" style="color:#7A8D9E">{{ $result->test_date?->format('d M Y') ?? '-' }}</td>
+                                <td class="py-3 px-2 whitespace-nowrap" style="color:#7A8D9E">{{ $result->tanggal_tes?->format('d M Y') ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="py-8 text-center" style="color:#7A8D9E">Belum ada data tes.</td></tr>
@@ -107,7 +107,7 @@
                     <div>
                         <div class="font-semibold text-sm">{{ $label }}</div>
                         <div class="text-xs" style="color:#7A8D9E">
-                            @if($item) {{ $item->assessment_date->format('d M Y') }} · {{ $item->user->name ?? '-' }}
+                            @if($item) {{ $item->tanggal_penilaian->format('d M Y') }} · {{ $item->user->nama ?? '-' }}
                             @else Belum ada assessment @endif
                         </div>
                     </div>

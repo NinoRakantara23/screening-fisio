@@ -98,17 +98,17 @@ Login: `fisio@footscreen.com`
 - [ ] `/athletes` tampil + tombol **Tambah Atlet** ada
 - [ ] `/tests` (Semua Tes) tampil
 - [ ] 10 Form bisa dibuka & submit:
-  - [ ] `forms/endurance` (YoYo)
-  - [ ] `forms/speed` (50M)
-  - [ ] `forms/agility`
-  - [ ] `forms/strength`
-  - [ ] `forms/power`
-  - [ ] `forms/accuracy`
-  - [ ] `forms/reaction`
-  - [ ] `forms/coordination`
-  - [ ] `forms/flexibility`
-  - [ ] `forms/balance`
-- [ ] Tiap submit → data masuk `test_results`, redirect sukses, toast muncul
+  - [ ] `forms/daya_tahan` (YoYo)
+  - [ ] `forms/kecepatan` (50M)
+  - [ ] `forms/kelincahan`
+  - [ ] `forms/kekuatan`
+  - [ ] `forms/daya_ledak`
+  - [ ] `forms/akurasi`
+  - [ ] `forms/reaksi`
+  - [ ] `forms/koordinasi`
+  - [ ] `forms/kelenturan`
+  - [ ] `forms/keseimbangan`
+- [ ] Tiap submit → data masuk `hasil_tes`, redirect sukses, toast muncul
 - [ ] `/report` tampil + export PDF/Excel berhasil download
 - [ ] `/report/athlete/{id}` tampil
 - [ ] Topbar tombol **+ Input Tes Fisik** muncul
@@ -142,7 +142,7 @@ Login: `pelatih@footscreen.com`
 | 6.2 | fisio | `GET /taktik` | 403 |
 | 6.3 | fisio | `GET /reports` | 403 |
 | 6.4 | pelatih | `GET /tests` | 403 |
-| 6.5 | pelatih | `GET /forms/endurance` | 403 |
+| 6.5 | pelatih | `GET /forms/daya_tahan` | 403 |
 | 6.6 | pelatih | `GET /report` | 403 |
 | 6.7 | pelatih | `POST /athletes` | 403 |
 | 6.8 | pelatih | `PUT /athletes/{id}` / `DELETE` | 403 |

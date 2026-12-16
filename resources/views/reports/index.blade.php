@@ -36,9 +36,9 @@
                         @foreach ($mentalAssessments as $assessment)
                             <tr style="border-bottom: 1px solid rgba(0,230,118,0.1)">
                                 <td class="px-4 py-3">
-                                    <div class="font-semibold">{{ $assessment->athlete?->name ?? '-' }}</div>
+                                    <div class="font-semibold">{{ $assessment->athlete?->nama ?? '-' }}</div>
                                 </td>
-                                <td class="px-4 py-3">{{ $assessment->assessment_date->format('d M Y H:i') }}</td>
+                                <td class="px-4 py-3">{{ $assessment->tanggal_penilaian->format('d M Y H:i') }}</td>
                                 <td class="px-4 py-3 text-center">
                                     <span class="score-pill">{{ $assessment->average_score }}/5.0</span>
                                 </td>
@@ -74,9 +74,9 @@
                         @foreach ($taktikAssessments as $assessment)
                             <tr style="border-bottom: 1px solid rgba(0,230,118,0.1)">
                                 <td class="px-4 py-3">
-                                    <div class="font-semibold">{{ $assessment->athlete?->name ?? '-' }}</div>
+                                    <div class="font-semibold">{{ $assessment->athlete?->nama ?? '-' }}</div>
                                 </td>
-                                <td class="px-4 py-3">{{ $assessment->assessment_date->format('d M Y H:i') }}</td>
+                                <td class="px-4 py-3">{{ $assessment->tanggal_penilaian->format('d M Y H:i') }}</td>
                                 <td class="px-4 py-3 text-center">
                                     <span class="score-pill">{{ $assessment->average_score }}/5.0</span>
                                 </td>

@@ -2,28 +2,29 @@
     $profile = $profileResult ?? $testResults->first();
     // Urutan tes di setiap sesi mengikuti urutan ini, supaya sesi mudah dibandingkan.
     $palette = [
-        'endurance' => ['accent' => '#17864B', 'name' => 'Daya Tahan', 'subtitle' => 'Yo-Yo Intermittent Recovery'],
-        'speed' => ['accent' => '#C88F00', 'name' => 'Kecepatan', 'subtitle' => 'Lari sprint 50 meter'],
-        'agility' => ['accent' => '#2789B8', 'name' => 'Kelincahan', 'subtitle' => 'Hexagonal dan Illinois'],
-        'strength' => ['accent' => '#C94F4F', 'name' => 'Kekuatan', 'subtitle' => 'Tekan tubuh dan duduk-baring'],
-        'power' => ['accent' => '#D67520', 'name' => 'Daya Ledak', 'subtitle' => 'Lompat jauh tanpa awalan'],
-        'accuracy' => ['accent' => '#247B70', 'name' => 'Akurasi', 'subtitle' => 'Akurasi tendangan'],
-        'reaction' => ['accent' => '#B64343', 'name' => 'Reaksi', 'subtitle' => 'Tes jatuh penggaris'],
-        'coordination' => ['accent' => '#7059A6', 'name' => 'Koordinasi', 'subtitle' => 'Tes langkah Fukuda'],
-        'flexibility' => ['accent' => '#BD741A', 'name' => 'Kelenturan', 'subtitle' => 'Pergelangan kaki'],
-        'balance' => ['accent' => '#17864B', 'name' => 'Keseimbangan', 'subtitle' => 'Y-Balance'],
+        'daya_tahan' => ['accent' => '#17864B', 'nama' => 'Daya Tahan', 'subtitle' => 'Yo-Yo Intermittent Recovery'],
+        'kecepatan' => ['accent' => '#C88F00', 'nama' => 'Kecepatan', 'subtitle' => 'Lari sprint 50 meter'],
+        'kelincahan' => ['accent' => '#2789B8', 'nama' => 'Kelincahan', 'subtitle' => 'Hexagonal dan Illinois'],
+        'kekuatan' => ['accent' => '#C94F4F', 'nama' => 'Kekuatan', 'subtitle' => 'Tekan tubuh dan duduk-baring'],
+        'daya_ledak' => ['accent' => '#D67520', 'nama' => 'Daya Ledak', 'subtitle' => 'Lompat jauh tanpa awalan'],
+        'akurasi' => ['accent' => '#247B70', 'nama' => 'Akurasi', 'subtitle' => 'Akurasi tendangan'],
+        'reaksi' => ['accent' => '#B64343', 'nama' => 'Reaksi', 'subtitle' => 'Tes jatuh penggaris'],
+        'koordinasi' => ['accent' => '#7059A6', 'nama' => 'Koordinasi', 'subtitle' => 'Tes langkah Fukuda'],
+        'kelenturan' => ['accent' => '#BD741A', 'nama' => 'Kelenturan', 'subtitle' => 'Pergelangan kaki'],
+        'keseimbangan' => ['accent' => '#17864B', 'nama' => 'Keseimbangan', 'subtitle' => 'Y-Balance'],
     ];
     $order = array_flip(array_keys($palette));
 
     // Label & warna rating, sama dengan komponen rating-badge di aplikasi (versi terang untuk cetak).
     $toneOf = [
         'excellent' => 'top', 'elite' => 'top', 'sempurna' => 'top', 'luar biasa' => 'top',
-        'baik sekali' => 'top', 'optimal' => 'top', 'normal' => 'top',
+        'baik sekali' => 'top', 'optimal' => 'top', 'normal' => 'top', 'elit' => 'top', 'sangat baik' => 'top',
         'good' => 'good', 'baik' => 'good',
         'above average' => 'above', 'diatas rata-rata' => 'above', 'di atas rata-rata' => 'above',
         'average' => 'mid', 'rata-rata' => 'mid', 'cukup' => 'mid',
         'fair' => 'low', 'kurang' => 'low', 'weak' => 'low', 'below average' => 'low', 'below' => 'low',
         'di bawah rata-rata' => 'low', 'dibawah rata-rata' => 'low', 'abnormal' => 'low',
+        'lemah' => 'low', 'tidak normal' => 'low',
         'poor' => 'bad', 'very poor' => 'bad', 'rendah' => 'bad', 'kurang sekali' => 'bad',
         'buruk' => 'bad', 'sangat buruk' => 'bad',
     ];
@@ -37,16 +38,16 @@
     ];
     $ratingKey = fn($r) => preg_replace('/\s+/', ' ', str_replace('rata rata', 'rata-rata', mb_strtolower(trim((string) $r))));
 
-    $gender = ['m' => 'Laki-laki', 'putra' => 'Laki-laki', 'l' => 'Laki-laki', 'f' => 'Perempuan', 'putri' => 'Perempuan', 'p' => 'Perempuan'][mb_strtolower((string) ($profile->gender ?? ''))] ?? ($profile->gender ?: '-');
+    $gender = ['m' => 'Laki-laki', 'putra' => 'Laki-laki', 'l' => 'Laki-laki', 'f' => 'Perempuan', 'putri' => 'Perempuan', 'p' => 'Perempuan'][mb_strtolower((string) ($profile->jenis_kelamin ?? ''))] ?? ($profile->jenis_kelamin ?: '-');
     $fmtNum = fn($n, $dec = 1) => rtrim(rtrim(number_format((float) $n, $dec, ',', '.'), '0'), ',');
     // Angka di teks hasil ukur ("2440.00 m", "6.48 detik") ditulis gaya Indonesia: "2.440 m", "6,48 detik".
     $fmtText = fn($text) => preg_replace_callback('/\d+(\.\d+)?/', fn($m) => $fmtNum($m[0], 2), (string) $text);
 
-    $first = $testResults->min('test_date');
-    $last = $testResults->max('test_date');
-    $sessions = $testResults->sortByDesc('test_date')
-        ->groupBy(fn($r) => $r->test_date?->format('Y-m-d') ?? 'tanpa-tanggal')
-        ->map(fn($items) => $items->sortBy(fn($r) => $order[$r->test_type] ?? 99));
+    $first = $testResults->min('tanggal_tes');
+    $last = $testResults->max('tanggal_tes');
+    $sessions = $testResults->sortByDesc('tanggal_tes')
+        ->groupBy(fn($r) => $r->tanggal_tes?->format('Y-m-d') ?? 'tanpa-tanggal')
+        ->map(fn($items) => $items->sortBy(fn($r) => $order[$r->jenis_tes] ?? 99));
 @endphp
 
 <style>
@@ -157,7 +158,7 @@
         <td class="meta">
             <b>FootScreen Pro</b><br>
             Dicetak {{ now()->translatedFormat('d F Y, H:i') }} WIB<br>
-            oleh {{ $printedBy ?? (auth()->user()->name ?? 'Fisioterapis') }}
+            oleh {{ $printedBy ?? (auth()->user()->nama ?? 'Fisioterapis') }}
             @if(($pageCount ?? 1) > 1)<br>Atlet {{ $pageNumber }} dari {{ $pageCount }}@endif
         </td>
     </tr>
@@ -166,16 +167,16 @@
 <table class="athlete">
     <tr>
         <td style="width:100%">
-            <div class="athlete-name">{{ $profile->name ?? '-' }}</div>
-            <div class="athlete-sub">{{ $profile->position ?: 'Posisi belum diisi' }} · {{ $gender }} · {{ $profile->age ? $profile->age . ' tahun' : 'usia belum diisi' }}</div>
+            <div class="athlete-name">{{ $profile->nama ?? '-' }}</div>
+            <div class="athlete-sub">{{ $profile->posisi ?: 'Posisi belum diisi' }} · {{ $gender }} · {{ $profile->usia ? $profile->usia . ' tahun' : 'usia belum diisi' }}</div>
         </td>
     </tr>
 </table>
 
 <table class="facts">
     <tr>
-        <td><span class="label">Tinggi / berat</span><span class="value">{{ $profile->height ? $fmtNum($profile->height) . ' cm' : '-' }} / {{ $profile->weight ? $fmtNum($profile->weight) . ' kg' : '-' }}</span></td>
-        <td><span class="label">Nomor HP</span><span class="value">{{ $profile->phone ?: '-' }}</span></td>
+        <td><span class="label">Tinggi / berat</span><span class="value">{{ $profile->tinggi_badan ? $fmtNum($profile->tinggi_badan) . ' cm' : '-' }} / {{ $profile->berat_badan ? $fmtNum($profile->berat_badan) . ' kg' : '-' }}</span></td>
+        <td><span class="label">Nomor HP</span><span class="value">{{ $profile->no_hp ?: '-' }}</span></td>
         <td><span class="label">Periode tes</span><span class="value">
             @if($first)
                 {{ \Carbon\Carbon::parse($first)->translatedFormat('d M Y') }}@if(!\Carbon\Carbon::parse($first)->isSameDay($last)) – {{ \Carbon\Carbon::parse($last)->translatedFormat('d M Y') }}@endif
@@ -202,13 +203,13 @@
         <tbody>
             @foreach($items as $result)
                 @php
-                    $style = $palette[$result->test_type] ?? ['accent' => '#17864B', 'name' => $result->test_type_label, 'subtitle' => ''];
+                    $style = $palette[$result->jenis_tes] ?? ['accent' => '#17864B', 'nama' => $result->test_type_label, 'subtitle' => ''];
                     $ratings = $result->display_ratings;
                 @endphp
                 <tr class="test">
                     <td class="cell">
-                        <span class="dot" style="background:{{ $style['accent'] }}"></span><span class="test-name">{{ $style['name'] }}</span>
-                        <span class="test-sub">{{ $style['subtitle'] }} · {{ $result->test_date?->format('H:i') ?? '-' }}</span>
+                        <span class="dot" style="background:{{ $style['accent'] }}"></span><span class="test-name">{{ $style['nama'] }}</span>
+                        <span class="test-sub">{{ $style['subtitle'] }} · {{ $result->tanggal_tes?->format('H:i') ?? '-' }}</span>
                     </td>
                     <td class="cell">
                         @if(count($result->display_measurements))
@@ -223,7 +224,7 @@
                     </td>
                     <td class="cell">
                         @forelse($ratings as $k => $r)
-                            <span class="rating">
+                            <span class="penilaian">
                                 @if(count($ratings) > 1)<span class="rating-k">{{ $k }}</span><br>@endif
                                 <span class="chip tone-{{ $toneOf[$ratingKey($r)] ?? 'none' }}">{{ $labels[$ratingKey($r)] ?? ucfirst((string) $r) }}</span>
                             </span>
@@ -232,8 +233,8 @@
                         @endforelse
                     </td>
                     <td class="cell">
-                        @if($result->conclusion)
-                            <span class="conclusion">{{ $result->conclusion }}</span>
+                        @if($result->kesimpulan)
+                            <span class="kesimpulan">{{ $result->kesimpulan }}</span>
                         @else
                             <span class="muted">—</span>
                         @endif

@@ -11,38 +11,40 @@ class MentalAssessment extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id',
-        'athlete_id',
-        'name',
-        'assessment_date',
-        'confidence',
-        'confidence_note',
-        'focus',
-        'focus_note',
-        'anxiety',
-        'anxiety_note',
-        'motivation',
-        'motivation_note',
-        'team_spirit',
-        'team_spirit_note',
-        'pressure_handling',
-        'pressure_handling_note',
-        'overall_assessment',
-        'recommendations',
+        'pengguna_id',
+        'atlet_id',
+        'nama',
+        'tanggal_penilaian',
+        'kepercayaan_diri',
+        'kepercayaan_diri_catatan',
+        'konsentrasi',
+        'konsentrasi_catatan',
+        'kecemasan',
+        'kecemasan_catatan',
+        'motivasi',
+        'motivasi_catatan',
+        'semangat_tim',
+        'semangat_tim_catatan',
+        'penanganan_tekanan',
+        'penanganan_tekanan_catatan',
+        'penilaian_keseluruhan',
+        'rekomendasi',
     ];
 
+    protected $table = 'penilaian_mental';
+
     protected $casts = [
-        'assessment_date' => 'datetime',
+        'tanggal_penilaian' => 'datetime',
     ];
 
     public function athlete()
     {
-        return $this->belongsTo(Athlete::class);
+        return $this->belongsTo(Athlete::class, 'atlet_id');
     }
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     /**
@@ -51,12 +53,12 @@ class MentalAssessment extends Model
     public function getAverageScoreAttribute(): float
     {
         $scores = [
-            $this->confidence,
-            $this->focus,
-            $this->anxiety,
-            $this->motivation,
-            $this->team_spirit,
-            $this->pressure_handling,
+            $this->kepercayaan_diri,
+            $this->konsentrasi,
+            $this->kecemasan,
+            $this->motivasi,
+            $this->semangat_tim,
+            $this->penanganan_tekanan,
         ];
 
         $validScores = array_filter($scores, fn($score) => $score !== null);
@@ -69,12 +71,12 @@ class MentalAssessment extends Model
     public static function getCategories(): array
     {
         return [
-            'confidence' => 'Kepercayaan Diri',
-            'focus' => 'Konsentrasi',
-            'anxiety' => 'Kecemasan',
-            'motivation' => 'Motivasi',
-            'team_spirit' => 'Semangat Tim',
-            'pressure_handling' => 'Penanganan Tekanan',
+            'kepercayaan_diri' => 'Kepercayaan Diri',
+            'konsentrasi' => 'Konsentrasi',
+            'kecemasan' => 'Kecemasan',
+            'motivasi' => 'Motivasi',
+            'semangat_tim' => 'Semangat Tim',
+            'penanganan_tekanan' => 'Penanganan Tekanan',
         ];
     }
 
@@ -88,7 +90,7 @@ class MentalAssessment extends Model
             5 => 'Sangat baik',
         ]);
 
-        $labels['anxiety'] = [
+        $labels['kecemasan'] = [
             1 => 'Sangat cemas',
             2 => 'Cemas',
             3 => 'Cukup tenang',

@@ -43,10 +43,10 @@ class DemoSeederTest extends TestCase
         $this->assertGreaterThanOrEqual(4.5, $scores->max());
 
         // Atlet dengan nomor HP mendapat akun pemain yang wajib ganti kata sandi; akun demo tidak.
-        $this->assertSame(6, User::where('role', 'pemain')->where('must_change_password', true)->count());
+        $this->assertSame(6, User::where('peran', 'pemain')->where('wajib_ganti_sandi', true)->count());
         $demo = User::where('email', 'pemain@footscreen.com')->firstOrFail();
-        $this->assertFalse($demo->must_change_password);
-        $this->assertSame('Ahmad Rizki', $demo->athlete->name);
+        $this->assertFalse($demo->wajib_ganti_sandi);
+        $this->assertSame('Ahmad Rizki', $demo->athlete->nama);
     }
 
     public function test_demo_seeder_does_not_duplicate_existing_data(): void
@@ -60,7 +60,7 @@ class DemoSeederTest extends TestCase
     public function test_main_pages_render_with_demo_data(): void
     {
         $this->seedDemo();
-        $athlete = Athlete::where('name', 'Ahmad Rizki')->firstOrFail();
+        $athlete = Athlete::where('nama', 'Ahmad Rizki')->firstOrFail();
 
         $this->actingAs(User::where('email', 'admin@footscreen.com')->firstOrFail());
         foreach (['dashboard.index', 'athletes.index', 'report.index', 'mental.index', 'taktik.index'] as $route) {

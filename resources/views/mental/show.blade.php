@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Detail Mental Assessment - ' . $assessment->name)
+@section('title', 'Detail Mental Assessment - ' . $assessment->nama)
 @section('page-title', 'Detail Mental Assessment')
 
 @section('content')
@@ -15,7 +15,7 @@
         <div class="rounded-xl p-7 mb-6" style="background:#0E1419; border:1px solid rgba(0,230,118,0.15)">
             <div class="flex justify-between items-start mb-4">
                 <div>
-                    <h2 class="text-2xl font-bold mb-1" style="color:#00E676">{{ $assessment->name }}</h2>
+                    <h2 class="text-2xl font-bold mb-1" style="color:#00E676">{{ $assessment->nama }}</h2>
                     <p class="text-sm" style="color:#7A8D9E">Assessment ID: #{{ $assessment->id }}</p>
                 </div>
                 <div class="text-right">
@@ -27,15 +27,15 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div>
                     <div style="color:#7A8D9E" class="text-xs">Tanggal Assessment</div>
-                    <div class="font-semibold">{{ $assessment->assessment_date->format('d M Y H:i') }}</div>
+                    <div class="font-semibold">{{ $assessment->tanggal_penilaian->format('d M Y H:i') }}</div>
                 </div>
                 <div>
                     <div style="color:#7A8D9E" class="text-xs">Atlet</div>
-                    <div class="font-semibold">{{ $assessment->athlete->name ?? '-' }}</div>
+                    <div class="font-semibold">{{ $assessment->athlete->nama ?? '-' }}</div>
                 </div>
                 <div>
                     <div style="color:#7A8D9E" class="text-xs">Pelatih</div>
-                    <div class="font-semibold">{{ $assessment->user->name ?? '-' }}</div>
+                    <div class="font-semibold">{{ $assessment->user->nama ?? '-' }}</div>
                 </div>
                 <div>
                     <div style="color:#7A8D9E" class="text-xs">Dibuat</div>
@@ -49,7 +49,7 @@
             @foreach ($categories as $key => $label)
                 @php
                     $score = $assessment->$key;
-                    $noteField = $key . '_note';
+                    $noteField = $key . '_catatan';
                     $note = $assessment->$noteField;
                 @endphp
                 <div class="rounded-lg p-5" style="background:#0E1419; border:1px solid rgba(0,230,118,0.15)">
@@ -87,19 +87,19 @@
         </div>
 
         {{-- Overall Assessment & Recommendations --}}
-        @if ($assessment->overall_assessment || $assessment->recommendations)
+        @if ($assessment->penilaian_keseluruhan || $assessment->rekomendasi)
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-                @if ($assessment->overall_assessment)
+                @if ($assessment->penilaian_keseluruhan)
                     <div class="rounded-lg p-5" style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.15)">
                         <h3 class="font-semibold mb-3" style="color:#00E676">📋 Penilaian Keseluruhan</h3>
-                        <p class="text-sm leading-relaxed">{{ $assessment->overall_assessment }}</p>
+                        <p class="text-sm leading-relaxed">{{ $assessment->penilaian_keseluruhan }}</p>
                     </div>
                 @endif
 
-                @if ($assessment->recommendations)
+                @if ($assessment->rekomendasi)
                     <div class="rounded-lg p-5" style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.15)">
                         <h3 class="font-semibold mb-3" style="color:#00E676">💡 Rekomendasi</h3>
-                        <p class="text-sm leading-relaxed">{{ $assessment->recommendations }}</p>
+                        <p class="text-sm leading-relaxed">{{ $assessment->rekomendasi }}</p>
                     </div>
                 @endif
             </div>

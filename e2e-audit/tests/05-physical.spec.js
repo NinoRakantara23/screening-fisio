@@ -2,16 +2,16 @@ const { test, expect } = require('@playwright/test');
 const { note, shot, statePath, watchPage, fillForm, mainForm } = require('../lib');
 
 const FORMS = [
-  { key: 'endurance', rating: null },
-  { key: 'speed', rating: 'Kurang Sekali' },
-  { key: 'agility', rating: null },
-  { key: 'strength', rating: 'Sempurna' },
-  { key: 'power', rating: null },
-  { key: 'accuracy', rating: 'Weak' },
-  { key: 'reaction', rating: null },
-  { key: 'coordination', rating: null },
-  { key: 'flexibility', rating: 'Fair' },
-  { key: 'balance', rating: null },
+  { key: 'daya_tahan', rating: null },
+  { key: 'kecepatan', rating: 'Kurang Sekali' },
+  { key: 'kelincahan', rating: null },
+  { key: 'kekuatan', rating: 'Sempurna' },
+  { key: 'daya_ledak', rating: null },
+  { key: 'akurasi', rating: 'Weak' },
+  { key: 'reaksi', rating: null },
+  { key: 'koordinasi', rating: null },
+  { key: 'kelenturan', rating: 'Fair' },
+  { key: 'keseimbangan', rating: null },
 ];
 
 const SATU = {
@@ -28,8 +28,8 @@ const SATU = {
 
 /** Id atlet QA_TEST_ yang dipilih fillForm (opsi pertama pada dropdown form tes). */
 async function idAtletFormTes(page) {
-  await page.goto('/forms/endurance');
-  const sel = page.locator('form select[name="athlete_id"]').first();
+  await page.goto('/forms/daya_tahan');
+  const sel = page.locator('form select[name="atlet_id"]').first();
   await sel.waitFor({ timeout: 20000 }).catch(() => {});
   const opt = sel.locator('option', { hasText: 'QA_TEST_' }).first();
   if ((await opt.count()) === 0) return null;
@@ -91,9 +91,9 @@ test.describe('D. Tes fisik — 10 form (fisio)', () => {
       const athleteId = await ensureAthleteId(page);
       expect(athleteId, 'QA_TEST_Satu tidak bisa dibuat').toBeTruthy();
 
-      await page.goto(`/forms/${f.key}?athlete_id=${athleteId}`);
+      await page.goto(`/forms/${f.key}?atlet_id=${athleteId}`);
       await page.waitForLoadState('domcontentloaded');
-      const sudahDipilih = await page.locator('select[name="athlete_id"]').first().inputValue();
+      const sudahDipilih = await page.locator('select[name="atlet_id"]').first().inputValue();
       await fillForm(page, { rating: f.rating, marker: `QA_NOTE_${f.key}` });
       const submitBtn = mainForm(page).locator('button[type="submit"], input[type="submit"]').first();
 
@@ -159,7 +159,7 @@ test.describe('D. Tes fisik — 10 form (fisio)', () => {
       scenario: 'Detail atlet: hasil tes, gender, radar',
       role: 'fisio',
       expected: '10/10 sumbu radar bernilai & 4 rating uji (Sempurna/Fair/Weak/Kurang Sekali) tampil',
-      actual: `dinilai=${dinilai}/10, barisTabel=${jumlahBaris}, genderLakiLaki=${adaLaki}, ratingTampil=[${ratingAda.join(', ')}], adaSvgRadar=${adaRadar}, consoleErr=${consoleMsgs.filter((c) => c.type !== 'warning').length}, reqGagal=${failed.map((x) => `${x.status} ${x.url}`).join(' | ') || '-'} || AKAR (bukti DB tinker): rating tersimpan di kolom test_results (Sempurna/Fair/Weak/Kurang Sekali) tetapi AthleteController.php:98 default=>null tidak mengenali "Sempurna","Fair","Weak" → skor sumbu Kekuatan/Akurasi/Fleksibilitas null; tampilan tabel hanya menampilkan rating utk speed (TestResult.php:143)`,
+      actual: `dinilai=${dinilai}/10, barisTabel=${jumlahBaris}, genderLakiLaki=${adaLaki}, ratingTampil=[${ratingAda.join(', ')}], adaSvgRadar=${adaRadar}, consoleErr=${consoleMsgs.filter((c) => c.type !== 'warning').length}, reqGagal=${failed.map((x) => `${x.status} ${x.url}`).join(' | ') || '-'} || AKAR (bukti DB tinker): rating tersimpan di kolom test_results (Sempurna/Fair/Weak/Kurang Sekali) tetapi AthleteController.php:98 default=>null tidak mengenali "Sempurna","Fair","Weak" → skor sumbu Kekuatan/Akurasi/Fleksibilitas null; tampilan tabel hanya menampilkan rating utk kecepatan (TestResult.php:143)`,
       status: Number(dinilai) >= 10 && adaLaki && ratingAda.length === 4 ? 'LULUS' : 'GAGAL',
       evidence: 'screenshots/D11-detail-hasil-tes.png + tinker SELECT test_results',
     });

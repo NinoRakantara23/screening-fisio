@@ -15,8 +15,8 @@ class TaktikController extends Controller
     public function index()
     {
         $assessments = TaktikAssessment::with('athlete', 'user')
-            ->where('user_id', Auth::id())
-            ->latest('assessment_date')
+            ->where('pengguna_id', Auth::id())
+            ->latest('tanggal_penilaian')
             ->paginate(10);
 
         return view('taktik.index', [
@@ -30,7 +30,7 @@ class TaktikController extends Controller
     public function create()
     {
         return view('taktik.create', [
-            'athletes' => Athlete::orderBy('name')->get(),
+            'athletes' => Athlete::orderBy('nama')->get(),
             'categories' => TaktikAssessment::getCategories(),
             'scoreLabels' => TaktikAssessment::getScoreLabels(),
         ]);
@@ -42,34 +42,34 @@ class TaktikController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'athlete_id' => 'required|exists:athletes,id',
-            'assessment_date' => 'required|date',
-            'dribbling' => 'nullable|integer|min:1|max:5',
-            'dribbling_note' => 'nullable|string|max:255',
-            'passing' => 'nullable|integer|min:1|max:5',
-            'passing_note' => 'nullable|string|max:255',
-            'shooting' => 'nullable|integer|min:1|max:5',
-            'shooting_note' => 'nullable|string|max:255',
-            'positioning' => 'nullable|integer|min:1|max:5',
-            'positioning_note' => 'nullable|string|max:255',
-            'game_reading' => 'nullable|integer|min:1|max:5',
-            'game_reading_note' => 'nullable|string|max:255',
-            'decision_making' => 'nullable|integer|min:1|max:5',
-            'decision_making_note' => 'nullable|string|max:255',
-            'defensive_skill' => 'nullable|integer|min:1|max:5',
-            'defensive_skill_note' => 'nullable|string|max:255',
-            'set_pieces' => 'nullable|integer|min:1|max:5',
-            'set_pieces_note' => 'nullable|string|max:255',
-            'overall_assessment' => 'nullable|string',
-            'recommendations' => 'nullable|string',
-            'formation_notes' => 'nullable|string',
+            'atlet_id' => 'required|exists:atlet,id',
+            'tanggal_penilaian' => 'required|date',
+            'dribbling' => 'required|integer|min:1|max:5',
+            'dribbling_catatan' => 'nullable|string|max:255',
+            'passing' => 'required|integer|min:1|max:5',
+            'passing_catatan' => 'nullable|string|max:255',
+            'shooting' => 'required|integer|min:1|max:5',
+            'shooting_catatan' => 'nullable|string|max:255',
+            'positioning' => 'required|integer|min:1|max:5',
+            'positioning_catatan' => 'nullable|string|max:255',
+            'pembacaan_permainan' => 'required|integer|min:1|max:5',
+            'pembacaan_permainan_catatan' => 'nullable|string|max:255',
+            'pengambilan_keputusan' => 'required|integer|min:1|max:5',
+            'pengambilan_keputusan_catatan' => 'nullable|string|max:255',
+            'pertahanan' => 'required|integer|min:1|max:5',
+            'pertahanan_catatan' => 'nullable|string|max:255',
+            'set_pieces' => 'required|integer|min:1|max:5',
+            'set_pieces_catatan' => 'nullable|string|max:255',
+            'penilaian_keseluruhan' => 'nullable|string',
+            'rekomendasi' => 'nullable|string',
+            'catatan_formasi' => 'nullable|string',
         ]);
 
-        $athlete = Athlete::findOrFail($validated['athlete_id']);
+        $athlete = Athlete::findOrFail($validated['atlet_id']);
 
         TaktikAssessment::create(array_merge($validated, [
-            'user_id' => Auth::id(),
-            'name' => $athlete->name,
+            'pengguna_id' => Auth::id(),
+            'nama' => $athlete->nama,
         ]));
 
         return redirect()->route('taktik.index')
@@ -85,7 +85,7 @@ class TaktikController extends Controller
             ->findOrFail($id);
 
         // Pastikan user hanya bisa lihat assessment miliknya sendiri (kecuali admin)
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 
@@ -103,13 +103,13 @@ class TaktikController extends Controller
     {
         $assessment = TaktikAssessment::findOrFail($id);
 
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 
         return view('taktik.edit', [
             'assessment' => $assessment,
-            'athletes' => Athlete::orderBy('name')->get(),
+            'athletes' => Athlete::orderBy('nama')->get(),
             'categories' => TaktikAssessment::getCategories(),
             'scoreLabels' => TaktikAssessment::getScoreLabels(),
         ]);
@@ -122,38 +122,38 @@ class TaktikController extends Controller
     {
         $assessment = TaktikAssessment::findOrFail($id);
 
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 
         $validated = $request->validate([
-            'athlete_id' => 'required|exists:athletes,id',
-            'assessment_date' => 'required|date',
-            'dribbling' => 'nullable|integer|min:1|max:5',
-            'dribbling_note' => 'nullable|string|max:255',
-            'passing' => 'nullable|integer|min:1|max:5',
-            'passing_note' => 'nullable|string|max:255',
-            'shooting' => 'nullable|integer|min:1|max:5',
-            'shooting_note' => 'nullable|string|max:255',
-            'positioning' => 'nullable|integer|min:1|max:5',
-            'positioning_note' => 'nullable|string|max:255',
-            'game_reading' => 'nullable|integer|min:1|max:5',
-            'game_reading_note' => 'nullable|string|max:255',
-            'decision_making' => 'nullable|integer|min:1|max:5',
-            'decision_making_note' => 'nullable|string|max:255',
-            'defensive_skill' => 'nullable|integer|min:1|max:5',
-            'defensive_skill_note' => 'nullable|string|max:255',
-            'set_pieces' => 'nullable|integer|min:1|max:5',
-            'set_pieces_note' => 'nullable|string|max:255',
-            'overall_assessment' => 'nullable|string',
-            'recommendations' => 'nullable|string',
-            'formation_notes' => 'nullable|string',
+            'atlet_id' => 'required|exists:atlet,id',
+            'tanggal_penilaian' => 'required|date',
+            'dribbling' => 'required|integer|min:1|max:5',
+            'dribbling_catatan' => 'nullable|string|max:255',
+            'passing' => 'required|integer|min:1|max:5',
+            'passing_catatan' => 'nullable|string|max:255',
+            'shooting' => 'required|integer|min:1|max:5',
+            'shooting_catatan' => 'nullable|string|max:255',
+            'positioning' => 'required|integer|min:1|max:5',
+            'positioning_catatan' => 'nullable|string|max:255',
+            'pembacaan_permainan' => 'required|integer|min:1|max:5',
+            'pembacaan_permainan_catatan' => 'nullable|string|max:255',
+            'pengambilan_keputusan' => 'required|integer|min:1|max:5',
+            'pengambilan_keputusan_catatan' => 'nullable|string|max:255',
+            'pertahanan' => 'required|integer|min:1|max:5',
+            'pertahanan_catatan' => 'nullable|string|max:255',
+            'set_pieces' => 'required|integer|min:1|max:5',
+            'set_pieces_catatan' => 'nullable|string|max:255',
+            'penilaian_keseluruhan' => 'nullable|string',
+            'rekomendasi' => 'nullable|string',
+            'catatan_formasi' => 'nullable|string',
         ]);
 
-        $athlete = Athlete::findOrFail($validated['athlete_id']);
+        $athlete = Athlete::findOrFail($validated['atlet_id']);
 
         $assessment->update(array_merge($validated, [
-            'name' => $athlete->name,
+            'nama' => $athlete->nama,
         ]));
 
         return redirect()->route('taktik.show', $id)
@@ -167,7 +167,7 @@ class TaktikController extends Controller
     {
         $assessment = TaktikAssessment::findOrFail($id);
 
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 

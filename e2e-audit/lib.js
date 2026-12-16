@@ -86,7 +86,7 @@ async function loginAndSave(browser, role, email, password) {
  */
 function mainForm(page) {
   return page
-    .locator('form:has([name="athlete_id"]), form:has([name="conclusion"]), form:has(#fieldName)')
+    .locator('form:has([name="atlet_id"]), form:has([name="kesimpulan"]), form:has(#fieldName)')
     .last();
 }
 
@@ -99,7 +99,7 @@ async function fillForm(page, opts = {}) {
     return null;
   }
 
-  const selAthlete = form.locator('select[name="athlete_id"]');
+  const selAthlete = form.locator('select[name="atlet_id"]');
   if ((await selAthlete.count()) > 0) {
     const opt = selAthlete.locator('option', { hasText: 'QA_TEST_' }).first();
     if ((await opt.count()) > 0) {
@@ -111,7 +111,7 @@ async function fillForm(page, opts = {}) {
   const controls = await form.locator('input, select, textarea').all();
   for (const el of controls) {
     const tag = (await el.evaluate((n) => n.tagName)).toLowerCase();
-    const name = (await el.getAttribute('name')) || '';
+    const name = (await el.getAttribute('nama')) || '';
     const type = ((await el.getAttribute('type')) || '').toLowerCase();
     if (!name || ['file', 'hidden', 'submit', 'button', 'image'].includes(type)) continue;
     // lewati field readonly/disabled (mis. kolom hasil otomatis)
@@ -157,7 +157,7 @@ async function fillForm(page, opts = {}) {
   }
 
   if (rating) {
-    const rSel = form.locator('select[name="rating"]');
+    const rSel = form.locator('select[name="penilaian"]');
     if ((await rSel.count()) > 0) {
       const labels = await rSel.locator('option').allTextContents();
       const hit = labels.find((l) => l.trim() === rating);
@@ -169,10 +169,10 @@ async function fillForm(page, opts = {}) {
 
 function defaultNumber(name) {
   const n = (name || '').toLowerCase();
-  if (n.includes('distance') || n.includes('jarak')) return 1500;
-  if (n.includes('height') || n.includes('tinggi')) return 175;
-  if (n.includes('weight') || n.includes('berat')) return 70;
-  if (n === 'age' || n.includes('usia')) return 20;
+  if (n.includes('jarak_tempuh') || n.includes('jarak')) return 1500;
+  if (n.includes('tinggi_badan') || n.includes('tinggi')) return 175;
+  if (n.includes('berat_badan') || n.includes('berat')) return 70;
+  if (n === 'usia' || n.includes('usia')) return 20;
   if (n.includes('time') || n.includes('waktu')) return 12;
   if (n.includes('count') || n.includes('repetisi') || n.includes('push') || n.includes('sit')) return 20;
   return 10;
@@ -180,8 +180,8 @@ function defaultNumber(name) {
 
 function defaultText(name, marker) {
   const n = (name || '').toLowerCase();
-  if (n === 'name') return 'QA_TEST_Isian_Form';
-  if (n === 'conclusion' || n === 'recommendations' || n === 'notes') return marker || 'QA_TEST_kesimpulan';
+  if (n === 'nama') return 'QA_TEST_Isian_Form';
+  if (n === 'kesimpulan' || n === 'rekomendasi' || n === 'catatan') return marker || 'QA_TEST_kesimpulan';
   if (n.includes('date')) return '2026-01-01';
   return marker || 'QA_TEST_isian';
 }

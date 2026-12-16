@@ -6,245 +6,144 @@ use InvalidArgumentException;
 
 /**
  * Menghitung kolom turunan (skor, rating, rata-rata, hasil) setiap jenis tes fisik dari hasil ukurnya.
- * Dipakai oleh form tes (TestController) dan DemoSeeder, sehingga rumusnya hanya ada di satu tempat.
+ * Dipakai oleh form tes (TestController), DemoSeeder dan migrasi data.
  *
- * Masukan minimal: 'gender' ('putra'/'putri') untuk tes yang normanya beda per jenis kelamin,
+ * Kategori & skor selalu diambil dari tabel standar tiap tes di config/norma_tes.php — tabel yang
+ * sama yang ditampilkan di form, sehingga hasil otomatis tidak bisa berbeda dari tabelnya.
+ *
+ * Masukan minimal: 'jenis_kelamin' ('putra'/'putri') untuk tes yang normanya beda per jenis kelamin,
  * ditambah kolom hasil ukur sesuai jenis tes.
  */
 class TestRatingCalculator
 {
     public const TYPES = [
-        'endurance', 'speed', 'agility', 'strength', 'power',
-        'accuracy', 'reaction', 'coordination', 'flexibility', 'balance',
+        'daya_tahan', 'kecepatan', 'kelincahan', 'kekuatan', 'daya_ledak',
+        'akurasi', 'reaksi', 'koordinasi', 'kelenturan', 'keseimbangan',
     ];
 
     /** Kembalikan $data ditambah kolom-kolom yang dihitung untuk jenis tes $type. */
     public function apply(string $type, array $data): array
     {
+        $gender = $data['jenis_kelamin'] ?? null;
+
         return match ($type) {
-            'endurance' => array_merge($data, ['rating' => $this->enduranceRating((float) $data['distance'])]),
-            'speed' => array_merge($data, $this->speedAssessment((float) $data['time_seconds'], $data['gender'])),
-            'agility' => $this->agility($data),
-            'strength' => $this->strength($data),
-            'power' => array_merge($data, ['rating' => $this->powerRating((float) $data['best'], $data['gender'])]),
-            'accuracy' => $this->accuracy($data),
-            'reaction' => array_merge($data, ['rating' => $this->reactionRating((float) $data['value_cm'])]),
-            'coordination' => $this->coordination($data),
-            'flexibility' => array_merge($data, ['rating' => $this->flexibilityRating((float) $data['best'], $data['gender'])]),
-            'balance' => $this->balance($data),
+            'daya_tahan' => array_merge($data, ['penilaian' => $this->label('daya_tahan', $data['jarak_tempuh'])]),
+            'kecepatan' => array_merge($data, $this->scored('kecepatan', $data['waktu_tempuh'], $gender, 'skor', 'penilaian')),
+            'kelincahan' => $this->kelincahan($data),
+            'kekuatan' => array_merge(
+                $data,
+                $this->scored('kekuatan_tekan_tubuh', $data['tekan_tubuh_jumlah'] ?? null, $gender, 'tekan_tubuh_skor', 'tekan_tubuh_penilaian'),
+                $this->scored('kekuatan_duduk_baring', $data['duduk_baring_jumlah'] ?? null, $gender, 'duduk_baring_skor', 'duduk_baring_penilaian'),
+            ),
+            'daya_ledak' => array_merge($data, ['penilaian' => $this->label('daya_ledak', $data['hasil_terbaik'], $gender)]),
+            'akurasi' => $this->akurasi($data),
+            'reaksi' => array_merge($data, ['penilaian' => $this->label('reaksi', $data['jarak_jatuh_cm'])]),
+            'koordinasi' => array_merge($data, [
+                'langkah50_hasil' => $this->label('koordinasi_langkah50', $data['langkah50'] ?? null),
+                'langkah100_hasil' => $this->label('koordinasi_langkah100', $data['langkah100'] ?? null),
+            ]),
+            'kelenturan' => array_merge($data, ['penilaian' => $this->label('kelenturan', $data['hasil_terbaik'], $gender)]),
+            'keseimbangan' => $this->keseimbangan($data),
             default => throw new InvalidArgumentException("Jenis tes tidak dikenal: {$type}"),
         };
     }
 
-    private function enduranceRating(float $distance): string
+    /**
+     * Cari baris tabel standar $norm yang cocok dengan $value: baris pertama (dari atas) yang batasnya
+     * terpenuhi; baris tanpa batas menampung semua nilai sisanya. Null bila nilai kosong.
+     */
+    public function row(string $norm, $value, ?string $gender = null): ?array
     {
-        return match (true) {
-            $distance > 2400 => 'Elite',
-            $distance >= 2000 => 'Excellent',
-            $distance >= 1520 => 'Good',
-            $distance >= 1040 => 'Average',
-            $distance >= 520 => 'Below Average',
-            default => 'Very Poor',
-        };
-    }
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $rows = config("norma_tes.$norm.baris") ?? throw new InvalidArgumentException("Tabel standar tidak dikenal: {$norm}");
+        $value = (float) $value;
 
-    private function speedAssessment(float $seconds, string $gender): array
-    {
-        $limits = $gender === 'putra'
-            ? [6.7, 7.6, 8.7, 10.3]
-            : [7.7, 8.7, 9.9, 11.9];
-        $score = 1;
-
-        foreach ($limits as $index => $limit) {
-            if ($seconds <= $limit) {
-                $score = 5 - $index;
-                break;
+        foreach ($rows as $row) {
+            if (!isset($row['batas'])) {
+                return $row;
+            }
+            [$operator, $limit] = $row['batas'][$gender] ?? $row['batas']['semua']
+                ?? throw new InvalidArgumentException("Tabel {$norm} butuh jenis kelamin putra/putri.");
+            $match = match ($operator) {
+                '>' => $value > $limit,
+                '>=' => $value >= $limit,
+                '<' => $value < $limit,
+                '<=' => $value <= $limit,
+            };
+            if ($match) {
+                return $row;
             }
         }
 
-        return [
-            'score' => $score,
-            'rating' => ['Kurang Sekali', 'Kurang', 'Cukup', 'Baik', 'Baik Sekali'][$score - 1],
-        ];
+        throw new InvalidArgumentException("Tabel {$norm} harus diakhiri baris tanpa batas.");
     }
 
-    private function agility(array $data): array
+    private function label(string $norm, $value, ?string $gender = null): ?string
     {
-        $hexTimes = [$data['hex_time1'] ?? null, $data['hex_time2'] ?? null];
-        $data['hex_avg'] = !in_array(null, $hexTimes, true)
+        return $this->row($norm, $value, $gender)['penilaian'] ?? null;
+    }
+
+    private function scored(string $norm, $value, ?string $gender, string $scoreKey, string $labelKey): array
+    {
+        $row = $this->row($norm, $value, $gender);
+
+        return [$scoreKey => $row['skor'] ?? null, $labelKey => $row['penilaian'] ?? null];
+    }
+
+    private function kelincahan(array $data): array
+    {
+        $hexTimes = [$data['hexagonal_waktu1'] ?? null, $data['hexagonal_waktu2'] ?? null];
+        $data['hexagonal_rata_rata'] = !in_array(null, $hexTimes, true)
             ? round(array_sum(array_map('floatval', $hexTimes)) / 2, 2)
             : null;
-        $data['hex_rating'] = $data['hex_avg'] !== null
-            ? $this->agilityRating((float) $data['hex_avg'], $data['gender'])
-            : null;
-        $data['ill_rating'] = isset($data['ill_time'])
-            ? $this->agilityRating((float) $data['ill_time'], $data['gender'], true)
-            : null;
+        $data['hexagonal_penilaian'] = $this->label('kelincahan_hexagonal', $data['hexagonal_rata_rata'], $data['jenis_kelamin'] ?? null);
+        $data['illinois_penilaian'] = $this->label('kelincahan_illinois', $data['illinois_waktu'] ?? null, $data['jenis_kelamin'] ?? null);
 
         return $data;
     }
 
-    private function agilityRating(float $seconds, string $gender, bool $illinois = false): string
-    {
-        if ($illinois) {
-            $limits = $gender === 'putra'
-                ? [15.2, 16.1, 18.1, 18.2]
-                : [17.0, 17.9, 21.7, 23.0];
-            $ratings = ['Excellent', 'Above Average', 'Average', 'Below Average', 'Poor'];
-        } else {
-            $limits = $gender === 'putra'
-                ? [11.2, 13.3, 15.5, 17.8]
-                : [12.2, 15.3, 18.5, 21.8];
-            $ratings = ['Luar Biasa', 'Diatas Rata-rata', 'Rata-rata', 'Di bawah rata-rata', 'Rendah'];
-        }
-
-        foreach ($limits as $index => $limit) {
-            if ($index === 0 ? $seconds < $limit : $seconds <= $limit) {
-                return $ratings[$index];
-            }
-        }
-
-        return $ratings[4];
-    }
-
-    private function strength(array $data): array
-    {
-        foreach (['pushup', 'situp'] as $exercise) {
-            $count = $data[$exercise . '_count'] ?? null;
-            $assessment = $count !== null
-                ? $this->strengthAssessment((int) $count, $data['gender'], $exercise === 'situp')
-                : ['score' => null, 'rating' => null];
-            $data[$exercise . '_score'] = $assessment['score'];
-            $data[$exercise . '_rating'] = $assessment['rating'];
-        }
-
-        return $data;
-    }
-
-    private function strengthAssessment(int $count, string $gender, bool $situps = false): array
-    {
-        $limits = match ([$gender, $situps]) {
-            ['putra', false] => [38, 29, 20, 12],
-            ['putri', false] => [21, 16, 10, 5],
-            ['putra', true] => [90, 70, 50, 30],
-            ['putri', true] => [88, 69, 48, 29],
-        };
-        $ratings = ['Sempurna', 'Baik Sekali', 'Baik', 'Cukup', 'Kurang'];
-
-        foreach ($limits as $index => $limit) {
-            if ($count >= $limit) {
-                return ['score' => 5 - $index, 'rating' => $ratings[$index]];
-            }
-        }
-
-        return ['score' => 1, 'rating' => 'Kurang'];
-    }
-
-    private function powerRating(float $distance, string $gender): string
-    {
-        $limits = $gender === 'putra'
-            ? [250, 240, 230, 220, 210, 190]
-            : [200, 190, 180, 170, 160, 140];
-        $ratings = ['Luar Biasa', 'Baik Sekali', 'Di Atas Rata-rata', 'Rata-rata', 'Di Bawah Rata-rata', 'Buruk', 'Sangat Buruk'];
-
-        foreach ($limits as $index => $limit) {
-            if (($index === 0 && $distance > $limit) || ($index > 0 && $distance >= $limit + 1)) {
-                return $ratings[$index];
-            }
-        }
-
-        return $ratings[6];
-    }
-
-    private function accuracy(array $data): array
+    private function akurasi(array $data): array
     {
         $scoreByNote = ['sasaran' => 2, 'tali' => 1, 'gagal' => 0];
         $notes = [];
         foreach ([1, 2, 3] as $attempt) {
-            $note = $data['shot' . $attempt . '_note'] ?? null;
+            $note = $data['tendangan' . $attempt . '_keterangan'] ?? null;
             $notes[] = $note;
-            $data['shot' . $attempt . '_score'] = $note !== null ? $scoreByNote[$note] : null;
+            $data['tendangan' . $attempt . '_skor'] = $note !== null ? $scoreByNote[$note] : null;
         }
 
         $complete = !in_array(null, $notes, true);
-        $total = $complete ? array_sum(array_map(fn($note) => $scoreByNote[$note], $notes)) : null;
-
-        $data['total_score'] = $total;
-        $data['rating'] = $complete ? match (true) {
-            $total >= 5 => 'Excellent',
-            $total === 4 => 'Good',
-            $total === 3 => 'Average',
-            $total === 2 => 'Weak',
-            default => 'Poor',
-        } : null;
+        $data['total_skor'] = $complete ? array_sum(array_map(fn($note) => $scoreByNote[$note], $notes)) : null;
+        $data['penilaian'] = $this->label('akurasi', $data['total_skor']);
 
         return $data;
     }
 
-    private function reactionRating(float $centimeters): string
+    private function keseimbangan(array $data): array
     {
-        return match (true) {
-            $centimeters < 7.5 => 'Excellent',
-            $centimeters <= 15.9 => 'Above Average',
-            $centimeters <= 20.4 => 'Average',
-            $centimeters <= 28 => 'Below Average',
-            default => 'Poor',
-        };
-    }
-
-    private function coordination(array $data): array
-    {
-        $data['steps50_result'] = isset($data['steps50'])
-            ? ((float) $data['steps50'] < 30 ? 'normal' : 'abnormal')
-            : null;
-        $data['steps100_result'] = isset($data['steps100'])
-            ? ((float) $data['steps100'] < 45 ? 'normal' : 'abnormal')
-            : null;
-
-        return $data;
-    }
-
-    private function flexibilityRating(float $distance, string $gender): string
-    {
-        $limits = $gender === 'putra'
-            ? [35, 32.51, 29.51, 26.50]
-            : [32, 30.51, 26.51, 24.25];
-        $ratings = ['Excellent', 'Good', 'Average', 'Fair', 'Poor'];
-
-        foreach ($limits as $index => $limit) {
-            if (($index === 0 && $distance > $limit) || ($index > 0 && $distance >= $limit)) {
-                return $ratings[$index];
-            }
-        }
-
-        return $ratings[4];
-    }
-
-    private function balance(array $data): array
-    {
-        $directions = ['anterior' => 'a', 'pm' => 'pm', 'pl' => 'pl'];
+        $directions = ['anterior', 'posteromedial', 'posterolateral'];
         $composites = [];
 
-        foreach ($directions as $direction => $suffix) {
-            $left = $data['left_' . $suffix] ?? null;
-            $right = $data['right_' . $suffix] ?? null;
+        foreach ($directions as $direction) {
+            $left = $data['kiri_' . $direction] ?? null;
+            $right = $data['kanan_' . $direction] ?? null;
             $difference = $left !== null && $right !== null ? abs((float) $left - (float) $right) : null;
 
-            $data['res_left_' . $direction] = $left;
-            $data['res_right_' . $direction] = $right;
-            $data['res_diff_' . $direction] = $difference !== null ? number_format($difference, 1, '.', '') : null;
-            $data['std_' . $direction] = $difference !== null
-                ? ($difference < 4 ? 'optimal' : 'below')
-                : null;
+            $data['hasil_kiri_' . $direction] = $left;
+            $data['hasil_kanan_' . $direction] = $right;
+            $data['selisih_' . $direction] = $difference !== null ? number_format($difference, 1, '.', '') : null;
+            $data['standar_' . $direction] = $this->label('keseimbangan_selisih', $difference);
         }
 
-        $legLength = (float) $data['leg_length'];
-        foreach (['left', 'right'] as $side) {
-            $reaches = array_map(fn(string $suffix) => $data[$side . '_' . $suffix] ?? null, ['a', 'pm', 'pl']);
+        $legLength = (float) $data['panjang_tungkai'];
+        foreach (['kiri', 'kanan'] as $side) {
+            $reaches = array_map(fn(string $direction) => $data[$side . '_' . $direction] ?? null, $directions);
             $composite = !in_array(null, $reaches, true)
                 ? array_sum(array_map('floatval', $reaches)) / (3 * $legLength) * 100
                 : null;
-            $data['composite_' . $side] = $composite !== null
+            $data['gabungan_' . $side] = $composite !== null
                 ? number_format($composite, 1, '.', '') . '%'
                 : null;
             if ($composite !== null) {
@@ -252,10 +151,10 @@ class TestRatingCalculator
             }
         }
 
-        $data['std_composite'] = count($composites) === 2
-            ? ((array_sum($composites) / 2) > 89 ? 'optimal' : 'below')
+        $data['standar_gabungan'] = count($composites) === 2
+            ? $this->label('keseimbangan_gabungan', array_sum($composites) / 2)
             : null;
-        $data['rating'] = $data['std_composite'];
+        $data['penilaian'] = $data['standar_gabungan'];
 
         return $data;
     }
