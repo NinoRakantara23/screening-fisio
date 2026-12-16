@@ -72,7 +72,7 @@ function ambilTeks(html) {
     maxRedirects: 0,
     headers: { Referer: BASE + '/athletes' },
     form: {
-      _token: token, name: '', birth_place: 'X', birth_date: '2030-01-01',
+      _token: token, name: '', tempat_lahir: 'X', tanggal_lahir: '2030-01-01',
       age: '', gender: '', position: '', height: '', weight: '', phone: '',
     },
   });
@@ -119,16 +119,16 @@ function ambilTeks(html) {
   const daftar2 = await (await fisio.get('/athletes')).text();
   const barisT7 = daftar2.split('<tr').find((b) => b.includes('QA_TEST_T7')) || '';
   const idT7 = (barisT7.match(/editAthlete\((\d+)\)/) || [])[1];
-  const tokTes = (await (await fisio.get('/forms/accuracy')).text()).match(/name="_token"\s+value="([^"]+)"/)[1];
-  const resTes = await fisio.post('/forms/accuracy', {
+  const tokTes = (await (await fisio.get('/forms/akurasi')).text()).match(/name="_token"\s+value="([^"]+)"/)[1];
+  const resTes = await fisio.post('/forms/akurasi', {
     maxRedirects: 0,
-    headers: { Referer: BASE + '/forms/accuracy' },
+    headers: { Referer: BASE + '/forms/akurasi' },
     form: {
-      _token: tokTes, athlete_id: idT7, name: 'QA_TEST_T7', age: '20', gender: 'putra', position: 'Bek',
-      test_date: '2026-10-08', phone: '081122334455', height: '177.5', weight: '71.2',
+      _token: tokTes, atlet_id: idT7, name: 'QA_TEST_T7', age: '20', gender: 'putra', position: 'Bek',
+      tanggal_tes: '2026-10-08', phone: '081122334455', height: '177.5', weight: '71.2',
       vital_td: '120/80', vital_suhu: '36.5', vital_nadi: '78', vital_respirasi: '18',
-      complaint: 'QA_TEST_ tidak ada', shot1_score: '8', shot1_time: '1.2', shot2_score: '9',
-      shot2_time: '1.1', shot3_score: '7', shot3_time: '1.3', total_score: '24', rating: 'Good',
+      complaint: 'QA_TEST_ tidak ada', tendangan1_skor: '8', tendangan1_waktu: '1.2', tendangan2_skor: '9',
+      tendangan2_waktu: '1.1', tendangan3_skor: '7', tendangan3_waktu: '1.3', total_skor: '24', rating: 'Good',
       conclusion: 'QA_TEST_ uji T7',
     },
   });

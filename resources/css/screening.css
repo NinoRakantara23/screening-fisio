@@ -48,6 +48,31 @@
     color: #3d4f5e;
 }
 
+/* Ikon kalender/jam bawaan browser berwarna gelap; dibuat putih agar terlihat di latar gelap. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+    /* Paksa putih penuh, apa pun warna ikon bawaan browser. */
+    filter: brightness(0) invert(1);
+    opacity: 1;
+    cursor: pointer;
+}
+
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"] {
+    color-scheme: dark;
+}
+
+/* Kolom terkunci (nama atlet setelah dipilih dari daftar). */
+.form-group input[readonly] {
+    background: #0b1115;
+    color: #9fb0bf;
+    cursor: not-allowed;
+}
+
 .form-group select option {
     background: #141b22;
     color: #e8f0f7;

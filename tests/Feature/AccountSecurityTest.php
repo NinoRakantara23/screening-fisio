@@ -14,16 +14,16 @@ class AccountSecurityTest extends TestCase
 
     private function player(array $attributes = []): User
     {
-        $athlete = Athlete::create(['name' => 'Pemain Uji', 'phone' => '081234567890']);
+        $athlete = Athlete::create(['nama' => 'Pemain Uji', 'no_hp' => '081234567890']);
 
         return User::create($attributes + [
-            'name' => $athlete->name,
+            'nama' => $athlete->nama,
             'email' => '081234567890@pemain.footscreen.com',
-            'phone' => '081234567890',
+            'no_hp' => '081234567890',
             'password' => '081234567890',
-            'role' => 'pemain',
-            'athlete_id' => $athlete->id,
-            'must_change_password' => true,
+            'peran' => 'pemain',
+            'atlet_id' => $athlete->id,
+            'wajib_ganti_sandi' => true,
         ]);
     }
 
@@ -59,16 +59,16 @@ class AccountSecurityTest extends TestCase
             'password_confirmation' => 'BerbedaBaru123',
         ])->assertSessionHasErrors('password');
 
-        $this->assertTrue($player->fresh()->must_change_password);
+        $this->assertTrue($player->fresh()->wajib_ganti_sandi);
     }
 
     public function test_staff_can_change_their_own_password(): void
     {
         $physio = User::create([
-            'name' => 'Fisio',
+            'nama' => 'Fisio',
             'email' => 'fisio@example.test',
             'password' => 'password123',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]);
 
         $this->actingAs($physio)->put(route('password.update'), [
@@ -82,49 +82,49 @@ class AccountSecurityTest extends TestCase
 
     public function test_physio_can_reset_a_player_password_to_their_phone(): void
     {
-        $player = $this->player(['password' => 'KataSandiLupa1', 'must_change_password' => false]);
+        $player = $this->player(['password' => 'KataSandiLupa1', 'wajib_ganti_sandi' => false]);
         $physio = User::create([
-            'name' => 'Fisio',
+            'nama' => 'Fisio',
             'email' => 'fisio@example.test',
             'password' => 'password123',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]);
 
         $this->actingAs($physio)
-            ->get(route('athletes.edit', $player->athlete_id))
+            ->get(route('athletes.edit', $player->atlet_id))
             ->assertOk()
             ->assertSee('Reset Kata Sandi ke Nomor HP');
 
-        $this->post(route('athletes.reset-password', $player->athlete_id))
+        $this->post(route('athletes.reset-password', $player->atlet_id))
             ->assertSessionHas('success');
 
         $player->refresh();
         $this->assertTrue(Hash::check('081234567890', $player->password));
-        $this->assertTrue($player->must_change_password);
+        $this->assertTrue($player->wajib_ganti_sandi);
     }
 
     public function test_coach_cannot_reset_player_passwords(): void
     {
         $player = $this->player();
         $coach = User::create([
-            'name' => 'Pelatih',
+            'nama' => 'Pelatih',
             'email' => 'pelatih@example.test',
             'password' => 'password123',
-            'role' => 'pelatih',
+            'peran' => 'pelatih',
         ]);
 
         $this->actingAs($coach)
-            ->post(route('athletes.reset-password', $player->athlete_id))
+            ->post(route('athletes.reset-password', $player->atlet_id))
             ->assertForbidden();
     }
 
     public function test_home_page_redirects_logged_in_users_without_logging_them_out(): void
     {
         $coach = User::create([
-            'name' => 'Pelatih',
+            'nama' => 'Pelatih',
             'email' => 'pelatih@example.test',
             'password' => 'password123',
-            'role' => 'pelatih',
+            'peran' => 'pelatih',
         ]);
 
         $this->actingAs($coach)->get('/')->assertRedirect(route('mental.index'));

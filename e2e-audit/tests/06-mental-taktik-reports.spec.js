@@ -3,7 +3,7 @@ const { note, shot, statePath, watchPage, fillForm, mainForm } = require('../lib
 const fs = require('fs');
 const path = require('path');
 
-const QA_FILE = path.join(__dirname, '..', 'qa-athletes.json');
+const QA_FILE = path.join(__dirname, '..', 'qa-atlet.json');
 const loadQA = () => (fs.existsSync(QA_FILE) ? JSON.parse(fs.readFileSync(QA_FILE, 'utf8')) : {});
 const saveQA = (o) => fs.writeFileSync(QA_FILE, JSON.stringify(o, null, 2));
 
@@ -94,11 +94,11 @@ test.describe('E. Mental/Taktik, export laporan & IDOR', () => {
     const athleteId = await ensureAthleteId(await adminCtx.newPage());
     await adminCtx.close();
 
-    await page.goto(`/mental/create?athlete_id=${athleteId}`);
+    await page.goto(`/mental/create?atlet_id=${athleteId}`);
     await page.waitForLoadState('domcontentloaded');
     await fillForm(page, {
       values: {
-        overall_assessment: 'QA_TEST_ penilaian mental awal',
+        penilaian_keseluruhan: 'QA_TEST_ penilaian mental awal',
         recommendations: 'QA_TEST_ rekomendasi awal',
       },
     });
@@ -140,7 +140,7 @@ test.describe('E. Mental/Taktik, export laporan & IDOR', () => {
 
     await page.goto(`/mental/${id}/edit`);
     await page.waitForLoadState('domcontentloaded');
-    await fillForm(page, { values: { overall_assessment: 'QA_TEST_ penilaian mental UBAHAN' } });
+    await fillForm(page, { values: { penilaian_keseluruhan: 'QA_TEST_ penilaian mental UBAHAN' } });
     const resp = await submitMain(page, '/mental/' + id);
     const updateStatus = resp.status();
 
@@ -170,13 +170,13 @@ test.describe('E. Mental/Taktik, export laporan & IDOR', () => {
     const w = watchPage(page, 'E3');
     const athleteId = await ensureAthleteId(page);
 
-    await page.goto(`/taktik/create?athlete_id=${athleteId}`);
+    await page.goto(`/taktik/create?atlet_id=${athleteId}`);
     await page.waitForLoadState('domcontentloaded');
     await fillForm(page, {
       values: {
-        overall_assessment: 'QA_TEST_ analisa taktik awal',
+        penilaian_keseluruhan: 'QA_TEST_ analisa taktik awal',
         recommendations: 'QA_TEST_ saran taktik',
-        formation_notes: 'QA_TEST_ catatan formasi 4-3-3',
+        catatan_formasi: 'QA_TEST_ catatan formasi 4-3-3',
       },
     });
     const resp = await submitMain(page, '/taktik');
@@ -214,7 +214,7 @@ test.describe('E. Mental/Taktik, export laporan & IDOR', () => {
 
     const api = await requestFactory.newContext({ baseURL: 'http://127.0.0.1:8000', storageState: statePath('pelatih') });
     const getRes = await api.get(`/taktik/${id}`, { maxRedirects: 0 });
-    const putRes = await api.put(`/taktik/${id}`, { form: { _token: token, _method: 'PUT', overall_assessment: 'QA_TEST_IDOR_HACK' }, maxRedirects: 0 });
+    const putRes = await api.put(`/taktik/${id}`, { form: { _token: token, _method: 'PUT', penilaian_keseluruhan: 'QA_TEST_IDOR_HACK' }, maxRedirects: 0 });
     const delRes = await api.delete(`/taktik/${id}`, { form: { _token: token }, maxRedirects: 0 });
     await api.dispose();
 

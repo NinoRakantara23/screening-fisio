@@ -7,6 +7,7 @@ use App\Models\TestResult;
 use App\Exports\ScreeningExcelExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class ReportController extends Controller
@@ -15,22 +16,22 @@ class ReportController extends Controller
     {
         [$athletes, $testResults, $position, $date] = $this->filteredReportData($request);
 
-        $resultsByAthleteId = $testResults->filter(fn($result) => $result->athlete_id)
-            ->groupBy('athlete_id');
-        $resultsByLegacyName = $testResults->filter(fn($result) => !$result->athlete_id)
-            ->groupBy(fn($result) => mb_strtolower(trim($result->name)));
+        $resultsByAthleteId = $testResults->filter(fn($result) => $result->atlet_id)
+            ->groupBy('atlet_id');
+        $resultsByLegacyName = $testResults->filter(fn($result) => !$result->atlet_id)
+            ->groupBy(fn($result) => mb_strtolower(trim($result->nama)));
 
         $reportResults = collect();
         $reports = $athletes->map(function ($athlete) use ($resultsByAthleteId, $resultsByLegacyName, &$reportResults) {
             $matchedResults = collect($resultsByAthleteId->get($athlete->id, []))
-                ->concat($resultsByLegacyName->get(mb_strtolower(trim($athlete->name)), collect()))
-                ->sortByDesc('test_date');
+                ->concat($resultsByLegacyName->get(mb_strtolower(trim($athlete->nama)), collect()))
+                ->sortByDesc('tanggal_tes');
             $latestResults = $matchedResults
-                ->groupBy(fn($result) => mb_strtolower($result->test_type))
+                ->groupBy(fn($result) => mb_strtolower($result->jenis_tes))
                 ->map(fn($results) => $results->first());
 
             $reportResults = $reportResults->merge($latestResults->values());
-            $ratingFor = function (string $type, array $fields = ['rating']) use ($latestResults) {
+            $ratingFor = function (string $type, array $fields = ['penilaian']) use ($latestResults) {
                 $result = $latestResults->get($type);
                 if (!$result) {
                     return null;
@@ -46,19 +47,19 @@ class ReportController extends Controller
             };
 
             return (object) [
-                'athlete_id' => $athlete->id,
-                'athlete_name' => $athlete->name,
-                'position' => $athlete->display_position,
-                'yoyo_rating' => $ratingFor('endurance'),
-                'speed_rating' => $ratingFor('speed'),
-                'agility_rating' => $ratingFor('agility', ['hex_rating', 'ill_rating', 'rating']),
-                'strength_rating' => $ratingFor('strength', ['pushup_rating', 'situp_rating', 'rating']),
-                'power_rating' => $ratingFor('power'),
-                'accuracy_rating' => $ratingFor('accuracy'),
-                'reaction_rating' => $ratingFor('reaction'),
-                'coordination_rating' => $ratingFor('coordination'),
-                'flexibility_rating' => $ratingFor('flexibility'),
-                'balance_rating' => $ratingFor('balance'),
+                'atlet_id' => $athlete->id,
+                'athlete_name' => $athlete->nama,
+                'posisi' => $athlete->display_position,
+                'yoyo_rating' => $ratingFor('daya_tahan'),
+                'speed_rating' => $ratingFor('kecepatan'),
+                'agility_rating' => $ratingFor('kelincahan', ['hexagonal_penilaian', 'illinois_penilaian', 'penilaian']),
+                'strength_rating' => $ratingFor('kekuatan', ['tekan_tubuh_penilaian', 'duduk_baring_penilaian', 'penilaian']),
+                'power_rating' => $ratingFor('daya_ledak'),
+                'accuracy_rating' => $ratingFor('akurasi'),
+                'reaction_rating' => $ratingFor('reaksi'),
+                'coordination_rating' => $ratingFor('koordinasi'),
+                'flexibility_rating' => $ratingFor('kelenturan'),
+                'balance_rating' => $ratingFor('keseimbangan'),
                 'test_count' => $latestResults->count(),
             ];
         })->values();
@@ -70,11 +71,11 @@ class ReportController extends Controller
             : '—';
 
         $summaryStats = [
-            ['value' => $average('distance', 'm', 0), 'label' => 'Rata-rata Yo-Yo', 'color' => '#00E676'],
-            ['value' => $average('time_seconds', 's', 2), 'label' => 'Rata-rata kecepatan', 'color' => '#FFD600'],
-            ['value' => $average('hex_avg', 's', 2), 'label' => 'Rata-rata kelincahan', 'color' => '#4FC3F7'],
-            ['value' => $average('best', 'cm', 1), 'label' => 'Rata-rata lompatan', 'color' => '#FF9800'],
-            ['value' => $average('value_cm', 'cm', 1), 'label' => 'Rata-rata reaksi', 'color' => '#FF4444'],
+            ['value' => $average('jarak_tempuh', 'm', 0), 'label' => 'Rata-rata Yo-Yo', 'color' => '#00E676'],
+            ['value' => $average('waktu_tempuh', 's', 2), 'label' => 'Rata-rata kecepatan', 'color' => '#FFD600'],
+            ['value' => $average('hexagonal_rata_rata', 's', 2), 'label' => 'Rata-rata kelincahan', 'color' => '#4FC3F7'],
+            ['value' => $average('hasil_terbaik', 'cm', 1), 'label' => 'Rata-rata lompatan', 'color' => '#FF9800'],
+            ['value' => $average('jarak_jatuh_cm', 'cm', 1), 'label' => 'Rata-rata reaksi', 'color' => '#FF4444'],
         ];
 
         return view('report.index', compact('reports', 'position', 'date', 'summaryStats'));
@@ -83,10 +84,10 @@ class ReportController extends Controller
     private function filteredReportData(Request $request): array
     {
         $filters = $request->validate([
-            'position' => ['nullable', 'string', 'in:' . implode(',', Athlete::POSITIONS)],
+            'posisi' => ['nullable', 'string', 'in:' . implode(',', Athlete::POSITIONS)],
             'date' => ['nullable', 'date_format:Y-m-d'],
         ]);
-        $position = $filters['position'] ?? null;
+        $position = $filters['posisi'] ?? null;
         $date = $filters['date'] ?? null;
 
         $athletesQuery = Athlete::query();
@@ -97,24 +98,24 @@ class ReportController extends Controller
                 'Bek' => ['Bek', 'Defender'],
                 default => [$position],
             };
-            $athletesQuery->whereIn('position', $positionAliases);
+            $athletesQuery->whereIn('posisi', $positionAliases);
         }
-        $athletes = $athletesQuery->orderBy('name')->get();
+        $athletes = $athletesQuery->orderBy('nama')->get();
 
         $athleteIds = $athletes->pluck('id');
-        $athleteNames = $athletes->pluck('name');
+        $athleteNames = $athletes->pluck('nama');
         $testResultsQuery = TestResult::query()
             ->where(function ($query) use ($athleteIds, $athleteNames) {
-                $query->whereIn('athlete_id', $athleteIds)
+                $query->whereIn('atlet_id', $athleteIds)
                     ->orWhere(function ($legacyQuery) use ($athleteNames) {
-                        $legacyQuery->whereNull('athlete_id')
-                            ->whereIn('name', $athleteNames);
+                        $legacyQuery->whereNull('atlet_id')
+                            ->whereIn('nama', $athleteNames);
                     });
             })
-            ->latest('test_date');
+            ->latest('tanggal_tes');
 
         if ($date) {
-            $testResultsQuery->whereDate('test_date', $date);
+            $testResultsQuery->whereDate('tanggal_tes', $date);
         }
 
         return [$athletes, $testResultsQuery->get(), $position, $date];
@@ -122,58 +123,42 @@ class ReportController extends Controller
 
     public function exportPdf(Request $request)
     {
-        // Get athlete name from query parameter
-        $athleteName = $request->query('athlete');
-
-        if ($athleteName) {
-            // Export PDF for specific athlete
-            return $this->exportSingleAthletePdf($athleteName);
-        } else {
-            [, $testResults] = $this->filteredReportData($request);
-            return $this->exportAllAthletesPdf($testResults);
+        // ?athlete=<id> → PDF satu atlet; tanpa parameter → semua atlet sesuai filter.
+        if ($request->filled('athlete')) {
+            return $this->exportSingleAthletePdf(Athlete::findOrFail((int) $request->query('athlete')));
         }
+
+        [$athletes, $testResults] = $this->filteredReportData($request);
+        return $this->exportAllAthletesPdf($athletes, $testResults);
     }
 
-    private function exportSingleAthletePdf($athleteName)
+    private function exportSingleAthletePdf(Athlete $athlete)
     {
-        $results = TestResult::where('name', $athleteName)
-            ->latest('test_date')
-            ->get();
+        // Dicari lewat ID atlet (sama seperti halaman laporan), jadi tetap benar walau nama diganti atau kembar.
+        $results = $athlete->constrainRecords(TestResult::query())->latest('tanggal_tes')->get();
 
-        // Check if athlete has any test results
         if ($results->isEmpty()) {
-            return redirect()->back()->with('error', 'Data atlet tidak ditemukan');
+            return redirect()->back()->with('error', 'Belum ada hasil tes untuk atlet ini.');
         }
 
-        // Get athlete data from first result (assuming all results have same athlete data)
-        $athleteData = $results->first();
-
-        // Prepare data for PDF view
-        $data = [
-            'profileResult' => $athleteData,
+        $pdf = Pdf::loadView('report.pdf', [
+            'profileResult' => $athlete,
             'testResults' => $results,
-            'printedBy' => auth()->user()->name ?? 'Fisioterapis',
-        ];
+            'printedBy' => auth()->user()->nama ?? 'Fisioterapis',
+        ])->setPaper('a4', 'portrait');
 
-        // Generate PDF
-        $pdf = Pdf::loadView('report.pdf', $data)
-            ->setPaper('a4', 'portrait');
-
-        return $pdf->download("laporan-screening-{$athleteName}.pdf");
+        return $pdf->download('laporan-screening-' . Str::slug($athlete->nama) . '.pdf');
     }
 
-    private function exportAllAthletesPdf(Collection $allResults)
+    private function exportAllAthletesPdf(Collection $athletes, Collection $allResults)
     {
-        $athletesData = [];
-
-        // Group by athlete name
-        foreach ($allResults->groupBy('name') as $athleteName => $results) {
-            $athleteData = $results->first(); // Athlete info
-            $athletesData[] = [
-                'profileResult' => $athleteData,
-                'testResults' => $results,
-            ];
-        }
+        // Kelompokkan per atlet: lewat atlet_id, data lama tanpa atlet_id lewat nama (sama seperti index()).
+        $athletesData = $athletes->map(fn($athlete) => [
+            'profileResult' => $athlete,
+            'testResults' => $allResults->filter(fn($result) => $result->atlet_id
+                ? (int) $result->atlet_id === $athlete->id
+                : mb_strtolower(trim($result->nama)) === mb_strtolower(trim($athlete->nama))),
+        ])->filter(fn($data) => $data['testResults']->isNotEmpty())->values()->all();
 
         if (empty($athletesData)) {
             return redirect()->back()->with('error', 'Tidak ada data atlet untuk diexport');
@@ -182,7 +167,7 @@ class ReportController extends Controller
         // Generate PDF with all athletes
         $pdf = Pdf::loadView('report.all_pdf', [
             'athletes' => $athletesData,
-            'printedBy' => auth()->user()->name ?? 'Fisioterapis',
+            'printedBy' => auth()->user()->nama ?? 'Fisioterapis',
         ])
             ->setPaper('a4', 'portrait');
 
@@ -205,7 +190,7 @@ class ReportController extends Controller
     public function athleteReport($id)
     {
         $athlete = Athlete::findOrFail($id);
-        $results = $athlete->constrainRecords(TestResult::query())->latest('test_date')->get();
+        $results = $athlete->constrainRecords(TestResult::query())->latest('tanggal_tes')->get();
 
         return view('report.athlete', [
             'athlete' => $athlete,

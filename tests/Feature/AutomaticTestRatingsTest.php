@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Athlete;
 use App\Models\TestResult;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,80 +15,81 @@ class AutomaticTestRatingsTest extends TestCase
     public function test_all_test_ratings_are_derived_from_measurements_on_the_server(): void
     {
         $physio = User::create([
-            'name' => 'Fisioterapis',
+            'nama' => 'Fisioterapis',
             'email' => 'fisio@example.test',
             'password' => 'secret',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]);
         $this->actingAs($physio);
 
+        $putra = Athlete::create(['nama' => 'Atlet Tes', 'jenis_kelamin' => 'M']);
+        $putri = Athlete::create(['nama' => 'Atlet Putri', 'jenis_kelamin' => 'F']);
         $common = [
-            'name' => 'Atlet Tes',
-            'gender' => 'putra',
-            'test_date' => '2026-11-17 10:00:00',
+            'atlet_id' => $putra->id,
+            'tanggal_tes' => '2026-11-17 10:00:00',
         ];
         $cases = [
             [
-                'route' => 'forms.speed.store',
-                'data' => ['time_seconds' => 7.0, 'score' => 1, 'rating' => 'Buruk'],
-                'expected' => ['score' => 4, 'rating' => 'Baik'],
+                'route' => 'forms.kecepatan.store',
+                'data' => ['waktu_tempuh' => 7.0, 'skor' => 1, 'penilaian' => 'Buruk'],
+                'expected' => ['skor' => 4, 'penilaian' => 'Baik'],
             ],
             [
-                'route' => 'forms.agility.store',
+                'route' => 'forms.kelincahan.store',
                 'data' => [
-                    'hex_time1' => 11.2, 'hex_time2' => 11.2, 'hex_avg' => 99,
-                    'hex_rating' => 'Rendah', 'ill_time' => 16.1, 'ill_rating' => 'Poor',
+                    'hexagonal_waktu1' => 11.2, 'hexagonal_waktu2' => 11.2, 'hexagonal_rata_rata' => 99,
+                    'hexagonal_penilaian' => 'Rendah', 'illinois_waktu' => 16.1, 'illinois_penilaian' => 'Poor',
                 ],
-                'expected' => ['hex_avg' => '11.20', 'hex_rating' => 'Diatas Rata-rata', 'ill_rating' => 'Above Average'],
+                'expected' => ['hexagonal_rata_rata' => '11.20', 'hexagonal_penilaian' => 'Di Atas Rata-rata', 'illinois_penilaian' => 'Di Atas Rata-rata'],
             ],
             [
-                'route' => 'forms.strength.store',
+                'route' => 'forms.kekuatan.store',
                 'data' => [
-                    'pushup_count' => 30, 'pushup_score' => 1, 'pushup_rating' => 'Kurang',
-                    'situp_count' => 95, 'situp_score' => 1, 'situp_rating' => 'Kurang',
+                    'tekan_tubuh_jumlah' => 30, 'tekan_tubuh_skor' => 1, 'tekan_tubuh_penilaian' => 'Kurang',
+                    'duduk_baring_jumlah' => 95, 'duduk_baring_skor' => 1, 'duduk_baring_penilaian' => 'Kurang',
                 ],
-                'expected' => ['pushup_score' => 4, 'pushup_rating' => 'Baik Sekali', 'situp_score' => 5, 'situp_rating' => 'Sempurna'],
+                'expected' => ['tekan_tubuh_skor' => 4, 'tekan_tubuh_penilaian' => 'Baik', 'duduk_baring_skor' => 5, 'duduk_baring_penilaian' => 'Sangat Baik'],
             ],
             [
-                'route' => 'forms.power.store',
-                'data' => ['best' => 245, 'rating' => 'Sangat Buruk'],
-                'expected' => ['rating' => 'Baik Sekali'],
+                'route' => 'forms.daya_ledak.store',
+                'data' => ['hasil_terbaik' => 245, 'penilaian' => 'Sangat Buruk'],
+                'expected' => ['penilaian' => 'Baik Sekali'],
             ],
             [
-                'route' => 'forms.accuracy.store',
+                'route' => 'forms.akurasi.store',
                 'data' => [
-                    'shot1_note' => 'sasaran', 'shot2_note' => 'sasaran', 'shot3_note' => 'tali',
-                    'shot1_score' => 0, 'shot2_score' => 0, 'shot3_score' => 0, 'total_score' => 0, 'rating' => 'Poor',
+                    'tendangan1_keterangan' => 'sasaran', 'tendangan2_keterangan' => 'sasaran', 'tendangan3_keterangan' => 'tali',
+                    'tendangan1_skor' => 0, 'tendangan2_skor' => 0, 'tendangan3_skor' => 0, 'total_skor' => 0, 'penilaian' => 'Poor',
                 ],
-                'expected' => ['shot1_score' => '2.0', 'shot2_score' => '2.0', 'shot3_score' => '1.0', 'total_score' => '5.0', 'rating' => 'Excellent'],
+                'expected' => ['tendangan1_skor' => '2.0', 'tendangan2_skor' => '2.0', 'tendangan3_skor' => '1.0', 'total_skor' => '5.0', 'penilaian' => 'Sangat Baik'],
             ],
             [
-                'route' => 'forms.reaction.store',
-                'data' => ['value_cm' => 10, 'rating' => 'Poor'],
-                'expected' => ['rating' => 'Above Average'],
+                'route' => 'forms.reaksi.store',
+                'data' => ['jarak_jatuh_cm' => 10, 'penilaian' => 'Poor'],
+                'expected' => ['penilaian' => 'Di Atas Rata-rata'],
             ],
             [
-                'route' => 'forms.coordination.store',
-                'data' => ['steps50' => 30, 'steps50_result' => 'normal', 'steps100' => 44.9, 'steps100_result' => 'abnormal'],
-                'expected' => ['steps50_result' => 'abnormal', 'steps100_result' => 'normal'],
+                'route' => 'forms.koordinasi.store',
+                'data' => ['langkah50' => 30, 'langkah50_hasil' => 'normal', 'langkah100' => 44.9, 'langkah100_hasil' => 'abnormal'],
+                'expected' => ['langkah50_hasil' => 'Tidak Normal', 'langkah100_hasil' => 'Normal'],
             ],
             [
-                'route' => 'forms.flexibility.store',
-                'data' => ['gender' => 'putri', 'best' => 31, 'rating' => 'Poor'],
-                'expected' => ['rating' => 'Good'],
+                'route' => 'forms.kelenturan.store',
+                'data' => ['atlet_id' => $putri->id, 'hasil_terbaik' => 31, 'penilaian' => 'Poor'],
+                'expected' => ['penilaian' => 'Baik'],
             ],
             [
-                'route' => 'forms.balance.store',
+                'route' => 'forms.keseimbangan.store',
                 'data' => [
-                    'leg_length' => 100,
-                    'left_a' => 50, 'left_pm' => 60, 'left_pl' => 70,
-                    'right_a' => 49, 'right_pm' => 61, 'right_pl' => 69,
-                    'res_diff_anterior' => '999', 'std_anterior' => 'below', 'std_composite' => 'optimal',
+                    'panjang_tungkai' => 100,
+                    'kiri_anterior' => 50, 'kiri_posteromedial' => 60, 'kiri_posterolateral' => 70,
+                    'kanan_anterior' => 49, 'kanan_posteromedial' => 61, 'kanan_posterolateral' => 69,
+                    'selisih_anterior' => '999', 'standar_anterior' => 'below', 'standar_gabungan' => 'optimal',
                 ],
                 'expected' => [
-                    'res_diff_anterior' => '1.0', 'std_anterior' => 'optimal',
-                    'composite_left' => '60.0%', 'composite_right' => '59.7%',
-                    'std_composite' => 'below', 'rating' => 'below',
+                    'selisih_anterior' => '1.0', 'standar_anterior' => 'Optimal',
+                    'gabungan_kiri' => '60.0%', 'gabungan_kanan' => '59.7%',
+                    'standar_gabungan' => 'Di Bawah Rata-rata', 'penilaian' => 'Di Bawah Rata-rata',
                 ],
             ],
         ];
@@ -110,22 +112,22 @@ class AutomaticTestRatingsTest extends TestCase
     public function test_form_rating_fields_are_read_only_and_calculated_fields_are_not_user_editable(): void
     {
         $physio = User::create([
-            'name' => 'Fisioterapis',
+            'nama' => 'Fisioterapis',
             'email' => 'fisio@example.test',
             'password' => 'secret',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]);
 
         $this->actingAs($physio)
-            ->get(route('forms.speed'))
+            ->get(route('forms.kecepatan'))
             ->assertOk()
             ->assertSee('id="speedRating"', false)
             ->assertSee('id="speedScore"', false)
             ->assertSee('readonly', false);
 
-        $this->get(route('forms.balance'))
+        $this->get(route('forms.keseimbangan'))
             ->assertOk()
-            ->assertSee('std_composite_display', false)
+            ->assertSee('standar_gabungan_display', false)
             ->assertSee('diperbarui otomatis', false);
     }
 }

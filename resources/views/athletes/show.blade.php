@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', $athlete->name . ' - Detail Atlet')
+@section('title', $athlete->nama . ' - Detail Atlet')
 @section('page-title', 'Detail Atlet')
 
 @section('content')
 @php
-    $role = auth()->user()->role;
+    $role = auth()->user()->peran;
     $isPhysio = in_array($role, ['admin', 'fisio'], true);
     $isCoach = $role === 'pelatih';
 @endphp
@@ -18,16 +18,16 @@
         </a>
         <div class="flex flex-wrap gap-2">
             @if($isPhysio)
-                <a href="{{ route('forms.endurance', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                <a href="{{ route('forms.daya_tahan', ['atlet_id' => $athlete->id]) }}" class="btn-sm"
                     style="background:#00E676; color:#080C10">+ Input Tes</a>
                 <a href="{{ route('athletes.edit', $athlete) }}" class="btn-sm"
                     style="background:rgba(255,183,0,0.14); color:#FFC94D">Edit Data</a>
                 <button type="button" onclick="deleteAthlete({{ $athlete->id }})" class="btn-sm"
                     style="background:rgba(255,68,68,0.14); color:#FF6B6B">Hapus</button>
             @elseif($isCoach)
-                <a href="{{ route('mental.create', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                <a href="{{ route('mental.create', ['atlet_id' => $athlete->id]) }}" class="btn-sm"
                     style="background:#FFB700; color:#080C10">+ Assessment Mental</a>
-                <a href="{{ route('taktik.create', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                <a href="{{ route('taktik.create', ['atlet_id' => $athlete->id]) }}" class="btn-sm"
                     style="background:#FF6B6B; color:#080C10">+ Assessment Taktik</a>
             @endif
         </div>
@@ -44,7 +44,7 @@
                 'Daya tahan' => '#00E676', 'Kecepatan' => '#FFD740', 'Kelincahan' => '#40C4FF',
                 'Kekuatan' => '#FF6E6E', 'Daya ledak' => '#FFAB40', 'Fungsional' => '#B39DDB',
             ];
-            $averageScore = $radarStats->pluck('score')->filter(fn($score) => $score !== null)->avg();
+            $averageScore = $radarStats->pluck('skor')->filter(fn($score) => $score !== null)->avg();
         @endphp
 
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
@@ -90,10 +90,10 @@
                             <span class="truncate" style="color:#C9D4DC">{{ $stat['label'] }}</span>
                             <span class="h-2 overflow-hidden rounded-full" style="background:#19232B">
                                 <span class="block h-full rounded-full"
-                                    style="width:{{ ($stat['score'] ?? 0) * 20 }}%; background:{{ $stat['color'] }}"></span>
+                                    style="width:{{ ($stat['skor'] ?? 0) * 20 }}%; background:{{ $stat['color'] }}"></span>
                             </span>
-                            <span class="text-right font-semibold" style="color:{{ $stat['score'] !== null ? '#E8F0F7' : '#3D4F5E' }}">
-                                {{ $stat['score'] !== null ? number_format($stat['score'], 1, ',', '') : '—' }}
+                            <span class="text-right font-semibold" style="color:{{ $stat['skor'] !== null ? '#E8F0F7' : '#3D4F5E' }}">
+                                {{ $stat['skor'] !== null ? number_format($stat['skor'], 1, ',', '') : '—' }}
                             </span>
                         </li>
                     @endforeach
@@ -128,7 +128,7 @@
             <h3 class="card-title mb-5">Riwayat Tes Fisioterapi</h3>
             <x-test-history :results="$testResults">
                 <x-slot:emptyAction>
-                    <a href="{{ route('forms.endurance', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                    <a href="{{ route('forms.daya_tahan', ['atlet_id' => $athlete->id]) }}" class="btn-sm"
                         style="background:#00E676; color:#080C10">Mulai Input Tes</a>
                 </x-slot:emptyAction>
             </x-test-history>
@@ -156,10 +156,10 @@
                                 @foreach($group['items'] as $assessment)
                                     <tr>
                                         <td class="whitespace-nowrap" style="color:#7A8D9E">
-                                            {{ $assessment->assessment_date?->translatedFormat('d M Y') ?? '—' }}</td>
+                                            {{ $assessment->tanggal_penilaian?->translatedFormat('d M Y') ?? '—' }}</td>
                                         <td class="font-semibold" style="color:{{ $group['color'] }}">
                                             {{ number_format($assessment->average_score, 1, ',', '') }}/5</td>
-                                        <td style="color:#AAB7C4">{{ $assessment->overall_assessment ?: '—' }}</td>
+                                        <td style="color:#AAB7C4">{{ $assessment->penilaian_keseluruhan ?: '—' }}</td>
                                         <td class="text-right">
                                             <a href="{{ route($group['route'] . '.show', $assessment->id) }}"
                                                 class="text-xs font-semibold hover:underline" style="color:{{ $group['color'] }}">Detail</a>
@@ -172,7 +172,7 @@
                 @else
                     <div class="py-10 text-center">
                         <p class="mb-4" style="color:#7A8D9E">Belum ada {{ mb_strtolower($group['title']) }} untuk atlet ini.</p>
-                        <a href="{{ route($group['route'] . '.create', ['athlete_id' => $athlete->id]) }}" class="btn-sm"
+                        <a href="{{ route($group['route'] . '.create', ['atlet_id' => $athlete->id]) }}" class="btn-sm"
                             style="background:{{ $group['color'] }}; color:#080C10">Mulai {{ $group['title'] }}</a>
                     </div>
                 @endif

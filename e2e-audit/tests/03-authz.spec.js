@@ -1,7 +1,7 @@
 const { test, expect, request: requestFactory } = require('@playwright/test');
 const { note, statePath, shot } = require('../lib');
 
-const FORMS = ['endurance', 'speed', 'agility', 'strength', 'power', 'accuracy', 'reaction', 'coordination', 'flexibility', 'balance'];
+const FORMS = ['daya_tahan', 'kecepatan', 'kelincahan', 'kekuatan', 'daya_ledak', 'akurasi', 'reaksi', 'koordinasi', 'kelenturan', 'keseimbangan'];
 
 const PAGES = [
   { url: '/', group: 'root' },

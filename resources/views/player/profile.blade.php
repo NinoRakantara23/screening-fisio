@@ -23,18 +23,18 @@
             @csrf
             @method('PUT')
             <div class="form-group">
-                <label for="phone">Nomor HP</label>
-                <input type="tel" id="phone" name="phone" value="{{ old('phone', $athlete->phone) }}"
+                <label for="no_hp">Nomor HP</label>
+                <input type="tel" id="no_hp" name="no_hp" value="{{ old('no_hp', $athlete->no_hp) }}"
                     placeholder="08xxxxxxxxxx" required>
             </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="form-group">
-                    <label for="height">Tinggi Badan (cm)</label>
-                    <input type="number" id="height" step="0.1" name="height" value="{{ old('height', $athlete->height) }}">
+                    <label for="tinggi_badan">Tinggi Badan (cm)</label>
+                    <input type="number" id="tinggi_badan" step="0.1" name="tinggi_badan" value="{{ old('tinggi_badan', $athlete->tinggi_badan) }}">
                 </div>
                 <div class="form-group">
-                    <label for="weight">Berat Badan (kg)</label>
-                    <input type="number" id="weight" step="0.1" name="weight" value="{{ old('weight', $athlete->weight) }}">
+                    <label for="berat_badan">Berat Badan (kg)</label>
+                    <input type="number" id="berat_badan" step="0.1" name="berat_badan" value="{{ old('berat_badan', $athlete->berat_badan) }}">
                 </div>
             </div>
             <div class="pt-2">

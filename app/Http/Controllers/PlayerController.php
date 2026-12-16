@@ -33,12 +33,12 @@ class PlayerController extends Controller
 
     private function allResults(Athlete $athlete): Collection
     {
-        return $this->scopeAthlete(TestResult::query(), $athlete)->latest('test_date')->get();
+        return $this->scopeAthlete(TestResult::query(), $athlete)->latest('tanggal_tes')->get();
     }
 
     private function latestByType(Collection $results): Collection
     {
-        return $results->groupBy(fn($r) => mb_strtolower($r->test_type))->map->first();
+        return $results->groupBy(fn($r) => mb_strtolower($r->jenis_tes))->map->first();
     }
 
     /** Skor 1–5 dari model TestResult (skala yang sama dengan halaman fisio) diubah ke persen. */
@@ -78,34 +78,34 @@ class PlayerController extends Controller
         $latest = $this->latestByType($all);
         [$percents, $grade] = $this->overall($latest);
 
-        $ofType = fn(string $type) => $all->filter(fn($r) => mb_strtolower($r->test_type) === $type);
+        $ofType = fn(string $type) => $all->filter(fn($r) => mb_strtolower($r->jenis_tes) === $type);
 
-        $yoyo  = $ofType('endurance')->whereNotNull('distance')->max('distance');
-        $speed = $ofType('speed')->whereNotNull('time_seconds')->min('time_seconds');
-        $agi   = $latest->get('agility')?->hex_avg;
+        $yoyo  = $ofType('daya_tahan')->whereNotNull('jarak_tempuh')->max('jarak_tempuh');
+        $kecepatan = $ofType('kecepatan')->whereNotNull('waktu_tempuh')->min('waktu_tempuh');
+        $agi   = $latest->get('kelincahan')?->hexagonal_rata_rata;
 
-        $mental = $this->scopeAthlete(MentalAssessment::query(), $athlete)->latest('assessment_date')->first();
-        $taktik = $this->scopeAthlete(TaktikAssessment::query(), $athlete)->latest('assessment_date')->first();
+        $mental = $this->scopeAthlete(MentalAssessment::query(), $athlete)->latest('tanggal_penilaian')->first();
+        $taktik = $this->scopeAthlete(TaktikAssessment::query(), $athlete)->latest('tanggal_penilaian')->first();
 
         $stats = [
             ['value' => $yoyo  !== null ? number_format($yoyo, 0) . 'm' : '—', 'label' => 'YoYo Terbaik', 'color' => '#00E676'],
-            ['value' => $speed !== null ? number_format($speed, 1) . 's' : '—', 'label' => 'Lari 50 Meter', 'color' => '#FFD740'],
+            ['value' => $kecepatan !== null ? number_format($kecepatan, 1) . 's' : '—', 'label' => 'Lari 50 Meter', 'color' => '#FFD740'],
             ['value' => $agi   !== null ? number_format($agi, 1) . 's'   : '—', 'label' => 'Kelincahan',    'color' => '#40C4FF'],
             ['value' => $mental ? $mental->average_score . '/5' : '—',           'label' => 'Skor Mental', 'color' => '#B39DDB'],
             ['value' => $taktik ? $taktik->average_score . '/5' : '—',           'label' => 'Skor Taktik', 'color' => '#FFAB40'],
         ];
 
         $progress = collect([
-            'endurance' => 'Daya Tahan Yo-Yo', 'speed' => 'Kecepatan (Lari 50 Meter)',
-            'agility' => 'Kelincahan', 'strength' => 'Kekuatan',
-            'power' => 'Daya Ledak (Lompatan)',
+            'daya_tahan' => 'Daya Tahan Yo-Yo', 'kecepatan' => 'Kecepatan (Lari 50 Meter)',
+            'kelincahan' => 'Kelincahan', 'kekuatan' => 'Kekuatan',
+            'daya_ledak' => 'Daya Ledak (Lompatan)',
         ])->map(fn($label, $type) => ['label' => $label, 'percent' => $percents->get($type)]);
 
         return view('player.dashboard', [
             'athlete'     => $athlete,
-            'firstName'   => Str::before($athlete->name, ' '),
+            'firstName'   => Str::before($athlete->nama, ' '),
             'grade'       => $grade,
-            'lastTest'    => $all->first()?->test_date,
+            'lastTest'    => $all->first()?->tanggal_tes,
             'stats'       => $stats,
             'progress'    => $progress,
             'recentTests' => $all->take(5),
@@ -121,13 +121,13 @@ class PlayerController extends Controller
         [, $grade] = $this->overall($latest);
 
         $groups = [
-            'Endurance & Kecepatan'        => ['endurance', 'speed', 'agility'],
-            'Kekuatan & Power'             => ['strength', 'power'],
-            'Skill, Reaksi & Koordinasi'   => ['accuracy', 'reaction', 'coordination'],
-            'Fleksibilitas & Keseimbangan' => ['flexibility', 'balance'],
+            'Endurance & Kecepatan'        => ['daya_tahan', 'kecepatan', 'kelincahan'],
+            'Kekuatan & Power'             => ['kekuatan', 'daya_ledak'],
+            'Skill, Reaksi & Koordinasi'   => ['akurasi', 'reaksi', 'koordinasi'],
+            'Fleksibilitas & Keseimbangan' => ['kelenturan', 'keseimbangan'],
         ];
         $labels = collect($groups)->flatten()->mapWithKeys(
-            fn($type) => [$type => (new TestResult(['test_type' => $type]))->test_type_label]
+            fn($type) => [$type => (new TestResult(['jenis_tes' => $type]))->test_type_label]
         );
 
         return view('player.tests', compact('athlete', 'latest', 'grade', 'groups', 'labels'));
@@ -148,7 +148,7 @@ class PlayerController extends Controller
         $athlete = $this->athlete();
 
         // Query dibatasi ke atlet ini, jadi ?id= milik atlet lain otomatis 404.
-        $history = $this->scopeAthlete($model::query(), $athlete)->latest('assessment_date')->get();
+        $history = $this->scopeAthlete($model::query(), $athlete)->latest('tanggal_penilaian')->get();
         $assessment = $request->filled('id')
             ? $history->firstWhere('id', (int) $request->query('id'))
             : $history->first();
@@ -178,31 +178,31 @@ class PlayerController extends Controller
     public function updateProfile(Request $request)
     {
         $data = $request->validate([
-            'phone'  => ['required', 'string', 'max:20', 'regex:/^[0-9+\s().-]+$/'],
-            'height' => ['nullable', 'numeric', 'between:100,250'],
-            'weight' => ['nullable', 'numeric', 'between:30,200'],
+            'no_hp'  => ['required', 'string', 'max:20', 'regex:/^[0-9+\s().-]+$/'],
+            'tinggi_badan' => ['nullable', 'numeric', 'between:100,250'],
+            'berat_badan' => ['nullable', 'numeric', 'between:30,200'],
         ]);
 
-        $data['phone'] = User::normalizePhone($data['phone']);
+        $data['no_hp'] = User::normalizePhone($data['no_hp']);
         Validator::make(
-            ['phone' => $data['phone']],
+            ['no_hp' => $data['no_hp']],
             [
-                'phone' => [
+                'no_hp' => [
                     'required',
                     'regex:/^0[0-9]{8,14}$/',
-                    Rule::unique('users', 'phone')->ignore($request->user()->id),
+                    Rule::unique('pengguna', 'no_hp')->ignore($request->user()->id),
                 ],
             ],
             [
-                'phone.regex' => 'Nomor HP harus berupa nomor Indonesia yang valid.',
-                'phone.unique' => 'Nomor HP tersebut sudah digunakan akun lain.',
+                'no_hp.regex' => 'Nomor HP harus berupa nomor Indonesia yang valid.',
+                'no_hp.unique' => 'Nomor HP tersebut sudah digunakan akun lain.',
             ]
         )->validate();
 
         $athlete = $this->athlete();
         DB::transaction(function () use ($athlete, $request, $data) {
             $athlete->update($data);
-            $request->user()->update(['phone' => $data['phone']]);
+            $request->user()->update(['no_hp' => $data['no_hp']]);
         });
 
         return back()->with('success', 'Profil berhasil diperbarui.');
@@ -218,10 +218,10 @@ class PlayerController extends Controller
         }
 
         return Pdf::loadView('report.pdf', [
-            'profileResult' => $results->first(),
+            'profileResult' => $athlete,
             'testResults'   => $results,
-            'printedBy'     => auth()->user()->name,
+            'printedBy'     => auth()->user()->nama,
         ])->setPaper('a4', 'portrait')
-          ->download('laporan-screening-' . Str::slug($athlete->name) . '.pdf');
+          ->download('laporan-screening-' . Str::slug($athlete->nama) . '.pdf');
     }
 }

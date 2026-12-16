@@ -11,7 +11,7 @@ class EnsurePasswordChanged
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->must_change_password && !$request->routeIs('password.*', 'logout')) {
+        if ($request->user()?->wajib_ganti_sandi && !$request->routeIs('password.*', 'logout')) {
             return redirect()->route('password.edit')
                 ->with('warning', 'Demi keamanan, ganti kata sandi awal Anda terlebih dahulu.');
         }

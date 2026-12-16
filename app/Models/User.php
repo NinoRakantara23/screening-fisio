@@ -10,19 +10,21 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'phone', 'password', 'role', 'athlete_id', 'must_change_password'];
+    protected $table = 'pengguna';
+
+    protected $fillable = ['nama', 'email', 'no_hp', 'password', 'peran', 'atlet_id', 'wajib_ganti_sandi'];
     protected $hidden = ['password', 'remember_token'];
-    protected $casts = ['password' => 'hashed', 'must_change_password' => 'boolean'];
+    protected $casts = ['password' => 'hashed', 'wajib_ganti_sandi' => 'boolean'];
 
     public function athlete()
     {
-        return $this->belongsTo(Athlete::class);
+        return $this->belongsTo(Athlete::class, 'atlet_id');
     }
 
     /** Nama route halaman awal sesuai peran. */
     public function homeRoute(): string
     {
-        return match ($this->role) {
+        return match ($this->peran) {
             'fisio'   => 'tests.index',
             'pelatih' => 'mental.index',
             'pemain'  => 'player.dashboard',

@@ -10,106 +10,108 @@ class TestResult extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id',
-        'athlete_id',
-        'test_type',
-        'name',
-        'age',
-        'gender',
-        'position',
-        'height',
-        'weight',
-        'phone',
-        'test_date',
+        'pengguna_id',
+        'atlet_id',
+        'jenis_tes',
+        'nama',
+        'usia',
+        'jenis_kelamin',
+        'posisi',
+        'tinggi_badan',
+        'berat_badan',
+        'no_hp',
+        'tanggal_tes',
         'vital_td',
         'vital_suhu',
         'vital_nadi',
         'vital_respirasi',
-        'complaint',
+        'keluhan',
         // Endurance
-        'distance',
-        'level',
+        'jarak_tempuh',
+        'tingkatan',
         // Speed
-        'time_seconds',
-        'score',
+        'waktu_tempuh',
+        'skor',
         // Agility
-        'hex_time1',
-        'hex_time2',
-        'hex_avg',
-        'hex_rating',
-        'ill_time',
-        'ill_rating',
+        'hexagonal_waktu1',
+        'hexagonal_waktu2',
+        'hexagonal_rata_rata',
+        'hexagonal_penilaian',
+        'illinois_waktu',
+        'illinois_penilaian',
         // Strength
-        'pushup_count',
-        'pushup_score',
-        'pushup_rating',
-        'pushup_note',
-        'situp_count',
-        'situp_score',
-        'situp_rating',
-        'situp_note',
+        'tekan_tubuh_jumlah',
+        'tekan_tubuh_skor',
+        'tekan_tubuh_penilaian',
+        'tekan_tubuh_catatan',
+        'duduk_baring_jumlah',
+        'duduk_baring_skor',
+        'duduk_baring_penilaian',
+        'duduk_baring_catatan',
         // Power & Flexibility (share columns)
-        'try1',
-        'try2',
-        'try3',
-        'best',
+        'percobaan1',
+        'percobaan2',
+        'percobaan3',
+        'hasil_terbaik',
         // Accuracy
-        'shot1_score',
-        'shot1_time',
-        'shot1_note',
-        'shot2_score',
-        'shot2_time',
-        'shot2_note',
-        'shot3_score',
-        'shot3_time',
-        'shot3_note',
-        'total_score',
+        'tendangan1_skor',
+        'tendangan1_waktu',
+        'tendangan1_keterangan',
+        'tendangan2_skor',
+        'tendangan2_waktu',
+        'tendangan2_keterangan',
+        'tendangan3_skor',
+        'tendangan3_waktu',
+        'tendangan3_keterangan',
+        'total_skor',
         // Reaction
-        'value_cm',
+        'jarak_jatuh_cm',
         // Coordination
-        'steps50',
-        'steps50_result',
-        'steps100',
-        'steps100_result',
-        'rotation_direction',
+        'langkah50',
+        'langkah50_hasil',
+        'langkah100',
+        'langkah100_hasil',
+        'arah_putaran',
         // Balance
-        'leg_length',
-        'left_a',
-        'left_pm',
-        'left_pl',
-        'right_a',
-        'right_pm',
-        'right_pl',
-        'res_left_anterior',
-        'res_right_anterior',
-        'res_diff_anterior',
-        'res_left_pm',
-        'res_right_pm',
-        'res_diff_pm',
-        'res_left_pl',
-        'res_right_pl',
-        'res_diff_pl',
-        'composite_left',
-        'composite_right',
-        'std_anterior',
-        'std_pm',
-        'std_pl',
-        'std_composite',
+        'panjang_tungkai',
+        'kiri_anterior',
+        'kiri_posteromedial',
+        'kiri_posterolateral',
+        'kanan_anterior',
+        'kanan_posteromedial',
+        'kanan_posterolateral',
+        'hasil_kiri_anterior',
+        'hasil_kanan_anterior',
+        'selisih_anterior',
+        'hasil_kiri_posteromedial',
+        'hasil_kanan_posteromedial',
+        'selisih_posteromedial',
+        'hasil_kiri_posterolateral',
+        'hasil_kanan_posterolateral',
+        'selisih_posterolateral',
+        'gabungan_kiri',
+        'gabungan_kanan',
+        'standar_anterior',
+        'standar_posteromedial',
+        'standar_posterolateral',
+        'standar_gabungan',
         // Shared
-        'rating',
-        'conclusion',
+        'penilaian',
+        'kesimpulan',
     ];
 
-    protected $casts = ['test_date' => 'datetime'];
+    protected $table = 'hasil_tes';
+
+    protected $casts = ['tanggal_tes' => 'datetime'];
 
     public function athlete()
     {
-        return $this->belongsTo(Athlete::class);
+        return $this->belongsTo(Athlete::class, 'atlet_id');
     }
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     /**
@@ -117,23 +119,23 @@ class TestResult extends Model
      */
     public function scopeOfType($query, string $type)
     {
-        return $query->where('test_type', $type);
+        return $query->where('jenis_tes', $type);
     }
 
     public function getTestTypeLabelAttribute(): string
     {
         return [
-            'endurance' => 'Daya Tahan Yo-Yo',
-            'speed' => 'Lari Sprint 50 Meter',
-            'agility' => 'Kelincahan',
-            'strength' => 'Kekuatan Otot',
-            'power' => 'Daya Ledak (Lompat Jauh)',
-            'accuracy' => 'Akurasi Tendangan',
-            'reaction' => 'Kecepatan Reaksi',
-            'coordination' => 'Koordinasi Gerak',
-            'flexibility' => 'Kelenturan Pergelangan Kaki',
-            'balance' => 'Keseimbangan Y',
-        ][$this->test_type] ?? ucfirst((string) $this->test_type);
+            'daya_tahan' => 'Daya Tahan Yo-Yo',
+            'kecepatan' => 'Lari Sprint 50 Meter',
+            'kelincahan' => 'Kelincahan',
+            'kekuatan' => 'Kekuatan Otot',
+            'daya_ledak' => 'Daya Ledak (Lompat Jauh)',
+            'akurasi' => 'Akurasi Tendangan',
+            'reaksi' => 'Kecepatan Reaksi',
+            'koordinasi' => 'Koordinasi Gerak',
+            'kelenturan' => 'Kelenturan Pergelangan Kaki',
+            'keseimbangan' => 'Keseimbangan Y',
+        ][$this->jenis_tes] ?? ucfirst((string) $this->jenis_tes);
     }
 
     /** Hasil ukur + rating (teks), dipakai PDF dan halaman yang tidak menampilkan badge terpisah. */
@@ -141,8 +143,8 @@ class TestResult extends Model
     {
         $values = $this->display_measurements;
 
-        if ($this->test_type === 'speed') {
-            $values['Kriteria'] = $this->ratingLabel($this->rating);
+        if ($this->jenis_tes === 'kecepatan') {
+            $values['Kriteria'] = $this->ratingLabel($this->penilaian);
         } else {
             foreach ($this->display_ratings as $label => $nilai) {
                 $values[$label === 'Rating' ? 'Rating' : $label . ' (rating)'] = $this->ratingLabel($nilai);
@@ -155,16 +157,16 @@ class TestResult extends Model
     /** Hasil ukur saja (tanpa rating), untuk halaman yang menampilkan rating sebagai badge. */
     public function getDisplayMeasurementsAttribute(): array
     {
-        $values = match ($this->test_type) {
-            'endurance' => ['Jarak tempuh' => $this->distance !== null ? $this->distance . ' m' : null, 'Tingkatan' => $this->level],
-            'speed' => ['Waktu' => $this->time_seconds !== null ? $this->time_seconds . ' detik' : null, 'Skor' => $this->score !== null ? $this->score . '/5' : null],
-            'agility' => ['Rata-rata Hexagonal' => $this->hex_avg !== null ? $this->hex_avg . ' detik' : null, 'Waktu Illinois' => $this->ill_time !== null ? $this->ill_time . ' detik' : null],
-            'strength' => ['Tekan tubuh' => $this->pushup_count !== null ? $this->pushup_count . ' kali' : null, 'Duduk-baring' => $this->situp_count !== null ? $this->situp_count . ' kali' : null],
-            'power', 'flexibility' => ['Hasil terbaik' => $this->best !== null ? $this->best . ' cm' : null],
-            'accuracy' => ['Total poin' => $this->total_score],
-            'reaction' => ['Jarak jatuh penggaris' => $this->value_cm !== null ? $this->value_cm . ' cm' : null],
-            'coordination' => ['50 langkah' => $this->steps50 !== null ? $this->steps50 . '°' : null, '100 langkah' => $this->steps100 !== null ? $this->steps100 . '°' : null, 'Arah putaran' => $this->rotation_direction],
-            'balance' => ['Skor gabungan kiri' => $this->composite_left, 'Skor gabungan kanan' => $this->composite_right],
+        $values = match ($this->jenis_tes) {
+            'daya_tahan' => ['Jarak tempuh' => $this->jarak_tempuh !== null ? $this->jarak_tempuh . ' m' : null, 'Tingkatan' => $this->tingkatan],
+            'kecepatan' => ['Waktu' => $this->waktu_tempuh !== null ? $this->waktu_tempuh . ' detik' : null, 'Skor' => $this->skor !== null ? $this->skor . '/5' : null],
+            'kelincahan' => ['Rata-rata Hexagonal' => $this->hexagonal_rata_rata !== null ? $this->hexagonal_rata_rata . ' detik' : null, 'Waktu Illinois' => $this->illinois_waktu !== null ? $this->illinois_waktu . ' detik' : null],
+            'kekuatan' => ['Tekan tubuh' => $this->tekan_tubuh_jumlah !== null ? $this->tekan_tubuh_jumlah . ' kali' : null, 'Duduk-baring' => $this->duduk_baring_jumlah !== null ? $this->duduk_baring_jumlah . ' kali' : null],
+            'daya_ledak', 'kelenturan' => ['Hasil terbaik' => $this->hasil_terbaik !== null ? $this->hasil_terbaik . ' cm' : null],
+            'akurasi' => ['Total poin' => $this->total_skor],
+            'reaksi' => ['Jarak jatuh penggaris' => $this->jarak_jatuh_cm !== null ? $this->jarak_jatuh_cm . ' cm' : null],
+            'koordinasi' => ['50 langkah' => $this->langkah50 !== null ? $this->langkah50 . '°' : null, '100 langkah' => $this->langkah100 !== null ? $this->langkah100 . '°' : null, 'Arah putaran' => $this->arah_putaran],
+            'keseimbangan' => ['Skor gabungan kiri' => $this->gabungan_kiri, 'Skor gabungan kanan' => $this->gabungan_kanan],
             default => [],
         };
 
@@ -173,60 +175,144 @@ class TestResult extends Model
 
     public function getDisplayRatingsAttribute(): array
     {
-        $ratings = match ($this->test_type) {
-            'agility' => ['Tes Hexagonal' => $this->hex_rating, 'Tes Illinois' => $this->ill_rating],
-            'strength' => ['Tekan tubuh' => $this->pushup_rating, 'Duduk-baring' => $this->situp_rating],
-            'coordination' => ['50 langkah' => $this->steps50_result, '100 langkah' => $this->steps100_result],
-            'balance' => ['Keseimbangan' => $this->std_composite],
-            default => ['Rating' => $this->rating],
+        $ratings = match ($this->jenis_tes) {
+            'kelincahan' => ['Tes Hexagonal' => $this->hexagonal_penilaian, 'Tes Illinois' => $this->illinois_penilaian],
+            'kekuatan' => ['Tekan tubuh' => $this->tekan_tubuh_penilaian, 'Duduk-baring' => $this->duduk_baring_penilaian],
+            'koordinasi' => ['50 langkah' => $this->langkah50_hasil, '100 langkah' => $this->langkah100_hasil],
+            'keseimbangan' => ['Keseimbangan' => $this->standar_gabungan],
+            default => ['Rating' => $this->penilaian],
         };
 
         return array_filter($ratings, fn($rating) => $rating !== null && $rating !== '');
     }
 
     /**
-     * Urutan rating dari terbaik ke terburuk, sama persis dengan label yang
-     * dihasilkan TestController. Posisi di skala menentukan skor 5 (terbaik) s/d 1.
+     * Semua isian form yang terisi, dikelompokkan untuk ditampilkan di riwayat tes.
+     * Kolom kosong dilewati agar riwayat tidak dipenuhi tanda "—".
+     */
+    public function getAllInputsAttribute(): array
+    {
+        $unit = fn($value, string $suffix) => $value !== null && $value !== '' ? $value . $suffix : null;
+        $shot = fn(int $i) => [
+            "Percobaan $i · waktu" => $unit($this->{"tendangan{$i}_waktu"}, ' detik'),
+            "Percobaan $i · keterangan" => ['sasaran' => 'Mengenai sasaran', 'tali' => 'Mengenai tali', 'gagal' => 'Gagal/Meleset'][$this->{"tendangan{$i}_keterangan"}] ?? $this->{"tendangan{$i}_keterangan"},
+            "Percobaan $i · poin" => $this->{"tendangan{$i}_skor"},
+        ];
+
+        $results = match ($this->jenis_tes) {
+            'daya_tahan' => ['Jarak tempuh' => $unit($this->jarak_tempuh, ' m'), 'Tingkatan' => $this->tingkatan],
+            'kecepatan' => ['Waktu tempuh' => $unit($this->waktu_tempuh, ' detik'), 'Skor' => $unit($this->skor, '/5')],
+            'kelincahan' => [
+                'Hexagonal · waktu 1' => $unit($this->hexagonal_waktu1, ' detik'),
+                'Hexagonal · waktu 2' => $unit($this->hexagonal_waktu2, ' detik'),
+                'Hexagonal · rata-rata' => $unit($this->hexagonal_rata_rata, ' detik'),
+                'Illinois · waktu' => $unit($this->illinois_waktu, ' detik'),
+            ],
+            'kekuatan' => [
+                'Tekan tubuh · jumlah' => $unit($this->tekan_tubuh_jumlah, ' kali'),
+                'Tekan tubuh · skor' => $unit($this->tekan_tubuh_skor, '/5'),
+                'Tekan tubuh · catatan' => $this->tekan_tubuh_catatan,
+                'Duduk-baring · jumlah' => $unit($this->duduk_baring_jumlah, ' kali'),
+                'Duduk-baring · skor' => $unit($this->duduk_baring_skor, '/5'),
+                'Duduk-baring · catatan' => $this->duduk_baring_catatan,
+            ],
+            'daya_ledak', 'kelenturan' => [
+                'Percobaan 1' => $unit($this->percobaan1, ' cm'),
+                'Percobaan 2' => $unit($this->percobaan2, ' cm'),
+                'Percobaan 3' => $unit($this->percobaan3, ' cm'),
+                'Hasil terbaik' => $unit($this->hasil_terbaik, ' cm'),
+            ],
+            'akurasi' => [...$shot(1), ...$shot(2), ...$shot(3), 'Total poin' => $this->total_skor],
+            'reaksi' => ['Jarak jatuh penggaris' => $unit($this->jarak_jatuh_cm, ' cm')],
+            'koordinasi' => [
+                '50 langkah' => $unit($this->langkah50, '°'),
+                '100 langkah' => $unit($this->langkah100, '°'),
+                'Arah putaran' => $this->arah_putaran,
+            ],
+            'keseimbangan' => [
+                'Panjang tungkai' => $unit($this->panjang_tungkai, ' cm'),
+                'Kiri · anterior' => $unit($this->kiri_anterior, ' cm'),
+                'Kiri · posteromedial' => $unit($this->kiri_posteromedial, ' cm'),
+                'Kiri · posterolateral' => $unit($this->kiri_posterolateral, ' cm'),
+                'Kanan · anterior' => $unit($this->kanan_anterior, ' cm'),
+                'Kanan · posteromedial' => $unit($this->kanan_posteromedial, ' cm'),
+                'Kanan · posterolateral' => $unit($this->kanan_posterolateral, ' cm'),
+                'Skor gabungan kiri' => $unit($this->gabungan_kiri, '%'),
+                'Skor gabungan kanan' => $unit($this->gabungan_kanan, '%'),
+            ],
+            default => [],
+        };
+
+        foreach ($this->display_ratings as $label => $rating) {
+            $results['Penilaian' . ($label === 'Rating' ? '' : ' · ' . $label)] = $this->ratingLabel($rating);
+        }
+
+        $groups = [
+            'Identitas & tanda vital' => [
+                'Usia' => $unit($this->usia, ' tahun'),
+                'Jenis kelamin' => $this->jenis_kelamin ? ucfirst($this->jenis_kelamin) : null,
+                'Posisi' => $this->posisi,
+                'Tinggi badan' => $unit($this->tinggi_badan, ' cm'),
+                'Berat badan' => $unit($this->berat_badan, ' kg'),
+                'Tekanan darah' => $unit($this->vital_td, ' mmHg'),
+                'Suhu' => $unit($this->vital_suhu, ' °C'),
+                'Nadi' => $unit($this->vital_nadi, ' bpm'),
+                'Respirasi' => $unit($this->vital_respirasi, ' /mnt'),
+                'Riwayat keluhan' => $this->keluhan,
+            ],
+            'Hasil tes' => $results,
+            'Kesimpulan' => ['Kesimpulan' => $this->kesimpulan],
+        ];
+
+        return array_filter(array_map(
+            fn($rows) => array_filter($rows, fn($value) => $value !== null && $value !== ''),
+            $groups
+        ));
+    }
+
+    /**
+     * Skala → tabel standar di config/norma_tes.php. Urutan baris tabel (terbaik ke terburuk)
+     * menentukan skor 5 (terbaik) s/d 1.
      */
     private const RATING_SCALES = [
-        'endurance'   => ['Elite', 'Excellent', 'Good', 'Average', 'Below Average', 'Very Poor'],
-        'speed'       => ['Baik Sekali', 'Baik', 'Cukup', 'Kurang', 'Kurang Sekali'],
-        'hexagonal'   => ['Luar Biasa', 'Diatas Rata-rata', 'Rata-rata', 'Di bawah rata-rata', 'Rendah'],
-        'illinois'    => ['Excellent', 'Above Average', 'Average', 'Below Average', 'Poor'],
-        'strength'    => ['Sempurna', 'Baik Sekali', 'Baik', 'Cukup', 'Kurang'],
-        'power'       => ['Luar Biasa', 'Baik Sekali', 'Di Atas Rata-rata', 'Rata-rata', 'Di Bawah Rata-rata', 'Buruk', 'Sangat Buruk'],
-        'accuracy'    => ['Excellent', 'Good', 'Average', 'Weak', 'Poor'],
-        'reaction'    => ['Excellent', 'Above Average', 'Average', 'Below Average', 'Poor'],
-        'flexibility' => ['Excellent', 'Good', 'Average', 'Fair', 'Poor'],
+        'daya_tahan' => 'daya_tahan',
+        'kecepatan' => 'kecepatan',
+        'hexagonal' => 'kelincahan_hexagonal',
+        'illinois' => 'kelincahan_illinois',
+        'kekuatan' => 'kekuatan_tekan_tubuh',
+        'daya_ledak' => 'daya_ledak',
+        'akurasi' => 'akurasi',
+        'reaksi' => 'reaksi',
+        'kelenturan' => 'kelenturan',
     ];
 
     /** Skor tes ini pada skala 1–5 (rata-rata sub-tes), atau null jika belum ada rating. */
     public function getRatingScoreAttribute(): ?float
     {
-        $scores = match ($this->test_type) {
-            'speed' => [$this->score ?? $this->scaleScore('speed', $this->rating)],
-            'agility' => [
-                $this->scaleScore('hexagonal', $this->hex_rating),
-                $this->scaleScore('illinois', $this->ill_rating),
+        $scores = match ($this->jenis_tes) {
+            'kecepatan' => [$this->skor ?? $this->scaleScore('kecepatan', $this->penilaian)],
+            'kelincahan' => [
+                $this->scaleScore('hexagonal', $this->hexagonal_penilaian),
+                $this->scaleScore('illinois', $this->illinois_penilaian),
             ],
-            'strength' => [
-                $this->pushup_score ?? $this->scaleScore('strength', $this->pushup_rating),
-                $this->situp_score ?? $this->scaleScore('strength', $this->situp_rating),
+            'kekuatan' => [
+                $this->tekan_tubuh_skor ?? $this->scaleScore('kekuatan', $this->tekan_tubuh_penilaian),
+                $this->duduk_baring_skor ?? $this->scaleScore('kekuatan', $this->duduk_baring_penilaian),
             ],
-            'coordination' => array_map(
+            'koordinasi' => array_map(
                 fn($result) => match (mb_strtolower(trim((string) $result))) {
                     'normal' => 4.0,
-                    'abnormal' => 2.0,
+                    'tidak normal', 'abnormal' => 2.0,
                     default => null,
                 },
-                [$this->steps50_result, $this->steps100_result]
+                [$this->langkah50_hasil, $this->langkah100_hasil]
             ),
-            'balance' => [match (mb_strtolower(trim((string) ($this->std_composite ?? $this->rating)))) {
+            'keseimbangan' => [match (mb_strtolower(trim((string) ($this->standar_gabungan ?? $this->penilaian)))) {
                 'optimal' => 5.0,
-                'below' => 2.0,
+                'di bawah rata-rata', 'below' => 2.0,
                 default => null,
             }],
-            default => [$this->scaleScore($this->test_type, $this->rating)],
+            default => [$this->scaleScore($this->jenis_tes, $this->penilaian)],
         };
 
         $scores = array_filter($scores, fn($score) => $score !== null);
@@ -241,7 +327,8 @@ class TestResult extends Model
         }
 
         $normalize = fn(string $label) => preg_replace('/[\s-]+/', ' ', mb_strtolower(trim($label)));
-        $labels = array_map($normalize, self::RATING_SCALES[$scale] ?? []);
+        $norm = self::RATING_SCALES[$scale] ?? null;
+        $labels = array_map($normalize, $norm ? array_column(config("norma_tes.$norm.baris"), 'penilaian') : []);
         $index = array_search($normalize($rating), $labels, true);
 
         if ($index === false) {

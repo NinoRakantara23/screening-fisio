@@ -15,8 +15,8 @@ class MentalController extends Controller
     public function index()
     {
         $assessments = MentalAssessment::with('athlete', 'user')
-            ->where('user_id', Auth::id())
-            ->latest('assessment_date')
+            ->where('pengguna_id', Auth::id())
+            ->latest('tanggal_penilaian')
             ->paginate(10);
 
         return view('mental.index', [
@@ -30,7 +30,7 @@ class MentalController extends Controller
     public function create()
     {
         return view('mental.create', [
-            'athletes' => Athlete::orderBy('name')->get(),
+            'athletes' => Athlete::orderBy('nama')->get(),
             'categories' => MentalAssessment::getCategories(),
             'scoreLabels' => MentalAssessment::getScoreLabels(),
         ]);
@@ -42,29 +42,29 @@ class MentalController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'athlete_id' => 'required|exists:athletes,id',
-            'assessment_date' => 'required|date',
-            'confidence' => 'nullable|integer|min:1|max:5',
-            'confidence_note' => 'nullable|string|max:255',
-            'focus' => 'nullable|integer|min:1|max:5',
-            'focus_note' => 'nullable|string|max:255',
-            'anxiety' => 'nullable|integer|min:1|max:5',
-            'anxiety_note' => 'nullable|string|max:255',
-            'motivation' => 'nullable|integer|min:1|max:5',
-            'motivation_note' => 'nullable|string|max:255',
-            'team_spirit' => 'nullable|integer|min:1|max:5',
-            'team_spirit_note' => 'nullable|string|max:255',
-            'pressure_handling' => 'nullable|integer|min:1|max:5',
-            'pressure_handling_note' => 'nullable|string|max:255',
-            'overall_assessment' => 'nullable|string',
-            'recommendations' => 'nullable|string',
+            'atlet_id' => 'required|exists:atlet,id',
+            'tanggal_penilaian' => 'required|date',
+            'kepercayaan_diri' => 'required|integer|min:1|max:5',
+            'kepercayaan_diri_catatan' => 'nullable|string|max:255',
+            'konsentrasi' => 'required|integer|min:1|max:5',
+            'konsentrasi_catatan' => 'nullable|string|max:255',
+            'kecemasan' => 'required|integer|min:1|max:5',
+            'kecemasan_catatan' => 'nullable|string|max:255',
+            'motivasi' => 'required|integer|min:1|max:5',
+            'motivasi_catatan' => 'nullable|string|max:255',
+            'semangat_tim' => 'required|integer|min:1|max:5',
+            'semangat_tim_catatan' => 'nullable|string|max:255',
+            'penanganan_tekanan' => 'required|integer|min:1|max:5',
+            'penanganan_tekanan_catatan' => 'nullable|string|max:255',
+            'penilaian_keseluruhan' => 'nullable|string',
+            'rekomendasi' => 'nullable|string',
         ]);
 
-        $athlete = Athlete::findOrFail($validated['athlete_id']);
+        $athlete = Athlete::findOrFail($validated['atlet_id']);
 
         MentalAssessment::create(array_merge($validated, [
-            'user_id' => Auth::id(),
-            'name' => $athlete->name,
+            'pengguna_id' => Auth::id(),
+            'nama' => $athlete->nama,
         ]));
 
         return redirect()->route('mental.index')
@@ -80,7 +80,7 @@ class MentalController extends Controller
             ->findOrFail($id);
 
         // Pastikan user hanya bisa lihat assessment miliknya sendiri (kecuali admin)
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 
@@ -98,13 +98,13 @@ class MentalController extends Controller
     {
         $assessment = MentalAssessment::findOrFail($id);
 
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 
         return view('mental.edit', [
             'assessment' => $assessment,
-            'athletes' => Athlete::orderBy('name')->get(),
+            'athletes' => Athlete::orderBy('nama')->get(),
             'categories' => MentalAssessment::getCategories(),
             'scoreLabels' => MentalAssessment::getScoreLabels(),
         ]);
@@ -117,33 +117,33 @@ class MentalController extends Controller
     {
         $assessment = MentalAssessment::findOrFail($id);
 
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 
         $validated = $request->validate([
-            'athlete_id' => 'required|exists:athletes,id',
-            'assessment_date' => 'required|date',
-            'confidence' => 'nullable|integer|min:1|max:5',
-            'confidence_note' => 'nullable|string|max:255',
-            'focus' => 'nullable|integer|min:1|max:5',
-            'focus_note' => 'nullable|string|max:255',
-            'anxiety' => 'nullable|integer|min:1|max:5',
-            'anxiety_note' => 'nullable|string|max:255',
-            'motivation' => 'nullable|integer|min:1|max:5',
-            'motivation_note' => 'nullable|string|max:255',
-            'team_spirit' => 'nullable|integer|min:1|max:5',
-            'team_spirit_note' => 'nullable|string|max:255',
-            'pressure_handling' => 'nullable|integer|min:1|max:5',
-            'pressure_handling_note' => 'nullable|string|max:255',
-            'overall_assessment' => 'nullable|string',
-            'recommendations' => 'nullable|string',
+            'atlet_id' => 'required|exists:atlet,id',
+            'tanggal_penilaian' => 'required|date',
+            'kepercayaan_diri' => 'required|integer|min:1|max:5',
+            'kepercayaan_diri_catatan' => 'nullable|string|max:255',
+            'konsentrasi' => 'required|integer|min:1|max:5',
+            'konsentrasi_catatan' => 'nullable|string|max:255',
+            'kecemasan' => 'required|integer|min:1|max:5',
+            'kecemasan_catatan' => 'nullable|string|max:255',
+            'motivasi' => 'required|integer|min:1|max:5',
+            'motivasi_catatan' => 'nullable|string|max:255',
+            'semangat_tim' => 'required|integer|min:1|max:5',
+            'semangat_tim_catatan' => 'nullable|string|max:255',
+            'penanganan_tekanan' => 'required|integer|min:1|max:5',
+            'penanganan_tekanan_catatan' => 'nullable|string|max:255',
+            'penilaian_keseluruhan' => 'nullable|string',
+            'rekomendasi' => 'nullable|string',
         ]);
 
-        $athlete = Athlete::findOrFail($validated['athlete_id']);
+        $athlete = Athlete::findOrFail($validated['atlet_id']);
 
         $assessment->update(array_merge($validated, [
-            'name' => $athlete->name,
+            'nama' => $athlete->nama,
         ]));
 
         return redirect()->route('mental.show', $id)
@@ -157,7 +157,7 @@ class MentalController extends Controller
     {
         $assessment = MentalAssessment::findOrFail($id);
 
-        if (Auth::user()->role !== 'admin' && $assessment->user_id !== Auth::id()) {
+        if (Auth::user()->peran !== 'admin' && $assessment->pengguna_id !== Auth::id()) {
             abort(403);
         }
 

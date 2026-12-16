@@ -243,9 +243,9 @@
                                 <tr>
                                     <td class="td-sticky">
                                         <a class="athlete-name"
-                                            href="{{ route('athletes.show', $athlete->id) }}">{{ $athlete->name }}</a>
+                                            href="{{ route('athletes.show', $athlete->id) }}">{{ $athlete->nama }}</a>
                                     </td>
-                                    <td class="muted-cell">{{ $athlete->position ?? 'Belum diatur' }}</td>
+                                    <td class="muted-cell">{{ $athlete->posisi ?? 'Belum diatur' }}</td>
                                     @if($isAdmin || !$isCoach)
                                         @foreach($physicalTestTypes as $typeKey => $typeInfo)
                                             <td>
@@ -276,7 +276,7 @@
                                     <td>
                                         <div class="progress-cell">
                                             <div class="progress-track" role="progressbar"
-                                                aria-label="Progres screening {{ $athlete->name }}" aria-valuemin="0"
+                                                aria-label="Progres screening {{ $athlete->nama }}" aria-valuemin="0"
                                                 aria-valuemax="100" aria-valuenow="{{ $progress }}">
                                                 <span style="width:{{ $progress }}%; background:{{ $statusColor }}"></span>
                                             </div>
@@ -319,12 +319,12 @@
                 <div class="quick-test-grid">
                     @unless($isCoach)
                         @foreach([
-                                ['forms.endurance', '🏃', 'Daya Tahan', 'Tes Yo-Yo', '#00E676'],
-                                ['forms.speed', '⚡', 'Kecepatan', 'Lari sprint 50 meter', '#FFD740'],
-                                ['forms.agility', '🔄', 'Kelincahan', 'Tes Hexagonal dan Illinois', '#40C4FF'],
-                                ['forms.strength', '💪', 'Kekuatan', 'Tekan tubuh dan duduk-baring', '#FF6E6E'],
-                                ['forms.power', '🦵', 'Daya Ledak', 'Lompat jauh tanpa awalan', '#FFAB40'],
-                                ['forms.balance', '⚖️', 'Keseimbangan', 'Tes keseimbangan Y', '#B39DDB'],
+                                ['forms.daya_tahan', '🏃', 'Daya Tahan', 'Tes Yo-Yo', '#00E676'],
+                                ['forms.kecepatan', '⚡', 'Kecepatan', 'Lari sprint 50 meter', '#FFD740'],
+                                ['forms.kelincahan', '🔄', 'Kelincahan', 'Tes Hexagonal dan Illinois', '#40C4FF'],
+                                ['forms.kekuatan', '💪', 'Kekuatan', 'Tekan tubuh dan duduk-baring', '#FF6E6E'],
+                                ['forms.daya_ledak', '🦵', 'Daya Ledak', 'Lompat jauh tanpa awalan', '#FFAB40'],
+                                ['forms.keseimbangan', '⚖️', 'Keseimbangan', 'Tes keseimbangan Y', '#B39DDB'],
                             ] as [$route, $icon, $name, $description, $color])
                             <a href="{{ route($route) }}" class="quick-test" style="--test-accent:{{ $color }}">
                                 <span class="quick-test-icon" aria-hidden="true">{{ $icon }}</span>

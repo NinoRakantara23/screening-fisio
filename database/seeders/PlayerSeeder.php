@@ -21,66 +21,66 @@ class PlayerSeeder extends Seeder
             return;
         }
 
-        Athlete::whereNotNull('phone')
-            ->where('phone', '!=', '')
+        Athlete::whereNotNull('no_hp')
+            ->where('no_hp', '!=', '')
             ->each(function (Athlete $athlete) {
-                $phone = User::normalizePhone($athlete->phone);
+                $phone = User::normalizePhone($athlete->no_hp);
 
                 if (!preg_match('/^0[0-9]{8,14}$/', $phone)) {
                     $this->command->warn(
-                        "Akun {$athlete->name} dilewati: nomor HP tidak valid."
+                        "Akun {$athlete->nama} dilewati: nomor HP tidak valid."
                     );
                     return;
                 }
 
-                $existingPlayer = User::where('athlete_id', $athlete->id)->first();
+                $existingPlayer = User::where('atlet_id', $athlete->id)->first();
                 if ($existingPlayer) {
-                    if ($existingPlayer->role === 'pemain') {
-                        if (User::where('phone', $phone)->where('id', '!=', $existingPlayer->id)->exists()) {
+                    if ($existingPlayer->peran === 'pemain') {
+                        if (User::where('no_hp', $phone)->where('id', '!=', $existingPlayer->id)->exists()) {
                             $this->command->warn(
-                                "Akun {$athlete->name} dilewati: nomor HP sudah digunakan."
+                                "Akun {$athlete->nama} dilewati: nomor HP sudah digunakan."
                             );
                             return;
                         }
 
                         $existingPlayer->update([
-                            'name' => $athlete->name,
-                            'phone' => $phone,
+                            'nama' => $athlete->nama,
+                            'no_hp' => $phone,
                         ]);
                     }
 
                     return;
                 }
 
-                if (User::where('phone', $phone)->exists()) {
+                if (User::where('no_hp', $phone)->exists()) {
                     $this->command->warn(
-                        "Akun {$athlete->name} dilewati: nomor HP sudah digunakan."
+                        "Akun {$athlete->nama} dilewati: nomor HP sudah digunakan."
                     );
                     return;
                 }
 
                 User::create([
-                    'name'       => $athlete->name,
+                    'nama'       => $athlete->nama,
                     'email'      => $phone . '@pemain.footscreen.com',
-                    'phone'      => $phone,
+                    'no_hp'      => $phone,
                     'password'   => $phone, // kata sandi awal, wajib diganti saat login pertama
-                    'role'       => 'pemain',
-                    'athlete_id' => $athlete->id,
-                    'must_change_password' => true,
+                    'peran'       => 'pemain',
+                    'atlet_id' => $athlete->id,
+                    'wajib_ganti_sandi' => true,
                 ]);
             });
 
         if (
-            (!$first->phone || !preg_match('/^0[0-9]{8,14}$/', User::normalizePhone($first->phone)))
-            && !User::where('athlete_id', $first->id)->exists()
+            (!$first->no_hp || !preg_match('/^0[0-9]{8,14}$/', User::normalizePhone($first->no_hp)))
+            && !User::where('atlet_id', $first->id)->exists()
             && !User::where('email', 'pemain@footscreen.com')->exists()
         ) {
             User::create([
-                'name'       => $first->name,
+                'nama'       => $first->nama,
                 'email'      => 'pemain@footscreen.com',
                 'password'   => 'password123',
-                'role'       => 'pemain',
-                'athlete_id' => $first->id,
+                'peran'       => 'pemain',
+                'atlet_id' => $first->id,
             ]);
         }
 

@@ -20,7 +20,7 @@
     {{-- Controls --}}
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <form method="GET" action="{{ route('report.index') }}" id="filterForm" class="flex flex-wrap items-center gap-2">
-            <select name="position" aria-label="Filter posisi" class="text-sm px-3 py-2 rounded-lg outline-none"
+            <select name="posisi" aria-label="Filter posisi" class="text-sm px-3 py-2 rounded-lg outline-none"
                 style="background:#141B22; border:1px solid rgba(0,230,118,0.2); color:#E8F0F7"
                 onchange="this.form.submit()">
                 <option value="" {{ !$position ? 'selected' : '' }}>Semua Posisi</option>
@@ -71,9 +71,9 @@
                 <tbody>
                     @forelse($reports ?? [] as $report)
                         <tr style="border-bottom:1px solid rgba(0,230,118,0.08)" class="hover:bg-brand-surf2 transition-colors"
-                            data-athlete-id="{{ $report->athlete_id }}" data-athlete-name="{{ $report->athlete_name }}">
+                            data-athlete-id="{{ $report->atlet_id }}" data-athlete-name="{{ $report->athlete_name }}">
                             <td class="py-3 px-3 font-semibold whitespace-nowrap">{{ $report->athlete_name }}</td>
-                            <td class="py-3 px-3"><span class="inline-block rounded px-2 py-1 text-xs font-semibold" style="background:rgba(79,195,247,0.1); color:#4FC3F7">{{ $report->position ?? '—' }}</span></td>
+                            <td class="py-3 px-3"><span class="inline-block rounded px-2 py-1 text-xs font-semibold" style="background:rgba(79,195,247,0.1); color:#4FC3F7">{{ $report->posisi ?? '—' }}</span></td>
                             <td class="py-3 px-3">@if($report->yoyo_rating)<x-rating-badge
                             :rating="$report->yoyo_rating" />@else<span class="text-[#7A8D9E]">—</span>@endif</td>
                             <td class="py-3 px-3">@if($report->speed_rating)<x-rating-badge
@@ -98,7 +98,7 @@
                             :rating="$report->balance_rating" />@else<span class="text-[#7A8D9E]">—</span>@endif</td>
                             <td class="py-3 px-3 text-center">{{ $report->test_count }}/10</td>
                             <td class="py-3 px-3">
-                                <a href="/report/athlete/{{ $report->athlete_id }}"
+                                <a href="/report/athlete/{{ $report->atlet_id }}"
                                     class="px-3 py-1 rounded text-xs font-semibold transition hover:-translate-y-px inline-block"
                                     style="background:rgba(0,230,118,0.12); color:#00E676; border:1px solid rgba(0,230,118,0.2);"
                                     onclick="event.stopPropagation();">

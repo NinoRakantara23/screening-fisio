@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Laporan ' . $athlete->name)
+@section('title', 'Laporan ' . $athlete->nama)
 @section('page-title', 'Laporan per Atlet')
 
 @section('content')
@@ -8,7 +8,7 @@
         <a href="{{ route('report.index') }}" class="text-sm font-semibold hover:underline" style="color:#00E676">
             ← Kembali ke Laporan
         </a>
-        <a href="{{ route('report.export.pdf', ['athlete' => $athlete->name]) }}" target="_blank" class="btn-sm"
+        <a href="{{ route('report.export.pdf', ['athlete' => $athlete->id]) }}" target="_blank" class="btn-sm"
             style="background:#00E676; color:#080C10">📄 Download PDF</a>
     </div>
 

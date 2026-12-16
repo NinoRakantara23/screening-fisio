@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-xl mx-auto space-y-5">
-    @if($user->must_change_password)
+    @if($user->wajib_ganti_sandi)
         <div class="px-4 py-3 rounded-xl text-sm"
             style="background:rgba(255,183,0,0.1); border:1px solid rgba(255,183,0,0.3); color:#FFB700">
             Akun Anda masih memakai kata sandi awal (nomor HP). Ganti dulu dengan kata sandi baru

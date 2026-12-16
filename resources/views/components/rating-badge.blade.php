@@ -14,7 +14,8 @@
     ];
     $toneOf = [
         'excellent' => 'top', 'elite' => 'top', 'sempurna' => 'top', 'luar biasa' => 'top',
-        'baik sekali' => 'top', 'optimal' => 'top', 'normal' => 'top',
+        'baik sekali' => 'top', 'optimal' => 'top', 'normal' => 'top', 'elit' => 'top', 'sangat baik' => 'top',
+        'lemah' => 'low', 'tidak normal' => 'low',
         'good' => 'good', 'baik' => 'good',
         'above average' => 'above', 'diatas rata-rata' => 'above', 'di atas rata-rata' => 'above',
         'average' => 'mid', 'rata-rata' => 'mid', 'cukup' => 'mid',

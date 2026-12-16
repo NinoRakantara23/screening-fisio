@@ -16,22 +16,22 @@ class AthleteEditingTest extends TestCase
         parent::setUp();
 
         $this->actingAs(User::create([
-            'name' => 'Fisioterapis Test',
+            'nama' => 'Fisioterapis Test',
             'email' => 'fisio@example.test',
             'password' => 'password',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]));
     }
 
     public function test_edit_page_shows_current_athlete_data(): void
     {
         $athlete = Athlete::create([
-            'name' => 'Pemain Awal',
-            'position' => 'Striker',
-            'gender' => 'M',
-            'birth_place' => 'Bandung',
-            'birth_date' => '2000-05-10',
-            'age' => 26,
+            'nama' => 'Pemain Awal',
+            'posisi' => 'Striker',
+            'jenis_kelamin' => 'M',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2000-05-10',
+            'usia' => 26,
         ]);
 
         $this->get(route('athletes.edit', $athlete))
@@ -48,35 +48,35 @@ class AthleteEditingTest extends TestCase
     public function test_athlete_can_be_updated_and_redirects_to_detail(): void
     {
         $athlete = Athlete::create([
-            'name' => 'Pemain Awal',
-            'position' => 'Striker',
+            'nama' => 'Pemain Awal',
+            'posisi' => 'Striker',
         ]);
 
         $this->put(route('athletes.update', $athlete), [
-            'name' => 'Pemain Baru',
-            'position' => 'Gelandang',
-            'gender' => 'F',
-            'birth_place' => 'Jakarta',
-            'birth_date' => '2001-04-12',
-            'age' => 25,
-            'height' => 170.5,
-            'weight' => 62.3,
-            'phone' => '081234567890',
+            'nama' => 'Pemain Baru',
+            'posisi' => 'Gelandang',
+            'jenis_kelamin' => 'F',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '2001-04-12',
+            'usia' => 25,
+            'tinggi_badan' => 170.5,
+            'berat_badan' => 62.3,
+            'no_hp' => '081234567890',
         ])
             ->assertRedirect(route('athletes.show', $athlete))
             ->assertSessionHas('success', 'Data atlet berhasil diperbarui');
 
-        $this->assertDatabaseHas('athletes', [
+        $this->assertDatabaseHas('atlet', [
             'id' => $athlete->id,
-            'name' => 'Pemain Baru',
-            'position' => 'Gelandang',
-            'gender' => 'F',
-            'birth_place' => 'Jakarta',
-            'birth_date' => '2001-04-12',
-            'age' => 25,
-            'height' => 170.5,
-            'weight' => 62.3,
-            'phone' => '081234567890',
+            'nama' => 'Pemain Baru',
+            'posisi' => 'Gelandang',
+            'jenis_kelamin' => 'F',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '2001-04-12',
+            'usia' => 25,
+            'tinggi_badan' => 170.5,
+            'berat_badan' => 62.3,
+            'no_hp' => '081234567890',
         ]);
 
         $this->get(route('athletes.show', $athlete))
@@ -91,18 +91,39 @@ class AthleteEditingTest extends TestCase
     public function test_invalid_athlete_update_returns_to_edit_with_errors_and_input(): void
     {
         $athlete = Athlete::create([
-            'name' => 'Pemain Awal',
-            'position' => 'Striker',
+            'nama' => 'Pemain Awal',
+            'posisi' => 'Striker',
         ]);
 
         $this->from(route('athletes.edit', $athlete))
             ->put(route('athletes.update', $athlete), [
-                'name' => '',
-                'position' => 'Gelandang',
-                'phone' => '081234567890',
+                'nama' => '',
+                'posisi' => 'Gelandang',
+                'no_hp' => '081234567890',
             ])
             ->assertRedirect(route('athletes.edit', $athlete))
-            ->assertSessionHasErrors('name')
-            ->assertSessionHas('_old_input.phone', '081234567890');
+            ->assertSessionHasErrors('nama')
+            ->assertSessionHas('_old_input.no_hp', '081234567890');
+    }
+
+    public function test_athlete_validation_uses_the_custom_indonesian_messages(): void
+    {
+        $athlete = Athlete::create(['nama' => 'Pemain', 'posisi' => 'Striker']);
+
+        $this->put(route('athletes.update', $athlete), [
+            'nama' => '', 'posisi' => '', 'usia' => 'abc', 'tinggi_badan' => -1,
+            'berat_badan' => 'x', 'no_hp' => 'nomor!', 'jenis_kelamin' => 'X',
+        ])->assertSessionHasErrors([
+            'nama' => 'Nama lengkap wajib diisi.',
+            'posisi' => 'Posisi wajib dipilih.',
+            'usia' => 'Usia harus berupa angka bulat.',
+            'tinggi_badan' => 'Tinggi badan tidak boleh kurang dari 0.',
+            'berat_badan' => 'Berat badan harus berupa angka.',
+            'no_hp' => 'Format nomor HP tidak valid.',
+            'jenis_kelamin' => 'Jenis Kelamin yang dipilih tidak valid.',
+        ]);
+
+        $this->post(route('athletes.store'), ['nama' => '', 'no_hp' => 'nomor!'])
+            ->assertSessionHasErrors(['nama' => 'Nama lengkap wajib diisi.', 'no_hp' => 'Format nomor HP tidak valid.']);
     }
 }

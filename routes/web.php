@@ -73,8 +73,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/tests', [TestController::class, 'index'])->name('tests.index')->middleware('role:fisio');
 
     $forms = [
-        'endurance', 'speed', 'agility', 'strength', 'power',
-        'accuracy', 'reaction', 'coordination', 'flexibility', 'balance',
+        'daya_tahan', 'kecepatan', 'kelincahan', 'kekuatan', 'daya_ledak',
+        'akurasi', 'reaksi', 'koordinasi', 'kelenturan', 'keseimbangan',
     ];
 
     foreach ($forms as $form) {

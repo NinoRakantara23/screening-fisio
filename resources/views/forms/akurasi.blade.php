@@ -8,8 +8,8 @@
         <x-form-header icon="🎯" title="TES KETEPATAN TENDANGAN"
             subtitle="Mengukur ketepatan tendangan ke sasaran gawang dari jarak 16,5 meter (3 percobaan)" tag="KETERAMPILAN"
             tagColor="purple" />
-        <form action="{{ route('forms.accuracy.store') }}" method="POST">@csrf
-            <x-athlete-identity :athletes="$athletes ?? []" :withVitals="false" />
+        <form action="{{ route('forms.akurasi.store') }}" method="POST">@csrf
+            <x-athlete-identity :athletes="$athletes ?? []" />
             <x-section-title title="Hasil Tendangan (3 Percobaan)" />
             <p class="text-xs mb-3" style="color:#7A8D9E">Poin dihitung otomatis: mengenai sasaran = 2, mengenai tali = 1, gagal/meleset = 0.</p>
             <div class="overflow-x-auto mb-4">
@@ -19,26 +19,27 @@
                             <th>Percobaan</th>
                             <th>Skor</th>
                             <th>Waktu (dtk)</th>
-                            <th>Keterangan</th>
+                            <th>Keterangan <span class="text-red-400">*</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         @for($i = 1; $i <= 3; $i++)
                             <tr>
                                 <td class="font-bold font-mono2" style="color:#00E676">{{ $i }}</td>
-                                <td><input type="number" id="shot{{ $i }}Score" name="shot{{ $i }}_score"
-                                        value="{{ old('shot' . $i . '_score') }}" placeholder="otomatis"
+                                <td><input type="number" id="shot{{ $i }}Score" name="tendangan{{ $i }}_skor"
+                                        value="{{ old('tendangan' . $i . '_skor') }}" placeholder="otomatis"
                                         class="table-input" readonly></td>
-                                <td><input type="number" name="shot{{ $i }}_time" value="{{ old('shot' . $i . '_time') }}"
+                                <td><input type="number" name="tendangan{{ $i }}_waktu" value="{{ old('tendangan' . $i . '_waktu') }}"
                                         step="0.1" placeholder="detik" class="table-input"></td>
                                 <td>
-                                    <select name="shot{{ $i }}_note" class="table-select">
+                                    <select name="tendangan{{ $i }}_keterangan" class="table-select" required
+                                        aria-label="Keterangan percobaan {{ $i }}">
                                         <option value="">Pilih...</option>
-                                        <option value="sasaran" {{ old('shot' . $i . '_note') == 'sasaran' ? 'selected' : '' }}>Mengenai
+                                        <option value="sasaran" {{ old('tendangan' . $i . '_keterangan') == 'sasaran' ? 'selected' : '' }}>Mengenai
                                             sasaran</option>
-                                        <option value="tali" {{ old('shot' . $i . '_note') == 'tali' ? 'selected' : '' }}>Mengenai tali
+                                        <option value="tali" {{ old('tendangan' . $i . '_keterangan') == 'tali' ? 'selected' : '' }}>Mengenai tali
                                         </option>
-                                        <option value="gagal" {{ old('shot' . $i . '_note') == 'gagal' ? 'selected' : '' }}>Gagal/Meleset
+                                        <option value="gagal" {{ old('tendangan' . $i . '_keterangan') == 'gagal' ? 'selected' : '' }}>Gagal/Meleset
                                         </option>
                                     </select>
                                 </td>
@@ -49,18 +50,19 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div class="form-group"><label>Total Skor Otomatis</label><input type="number" id="accuracyTotal"
-                        name="total_score" value="{{ old('total_score') }}" readonly></div>
+                        name="total_skor" value="{{ old('total_skor') }}" readonly></div>
                 <div class="form-group"><label>Penilaian Otomatis</label>
-                    <input type="text" id="accuracyRating" name="rating" value="{{ old('rating') }}" readonly>
+                    <input type="text" id="accuracyRating" name="penilaian" value="{{ old('penilaian') }}" readonly>
                 </div>
             </div>
+            <x-norma-table norma="akurasi" />
             <x-section-title title="Kesimpulan" />
             <div class="rounded-xl p-4" style="background:rgba(0,230,118,0.04); border:1px solid rgba(0,230,118,0.15)">
                 <label class="block text-xs uppercase tracking-widest font-mono2 mb-2" style="color:#00E676">💬
                     Kesimpulan</label>
-                <textarea name="conclusion" rows="3"
+                <textarea name="kesimpulan" rows="3"
                     class="w-full bg-transparent border-none outline-none text-sm resize-none"
-                    placeholder="Kesimpulan...">{{ old('conclusion') }}</textarea>
+                    placeholder="Kesimpulan...">{{ old('kesimpulan') }}</textarea>
             </div>
             <div class="flex justify-end gap-3 mt-6"><a href="{{ route('tests.index') }}" class="btn-ghost">Batal</a><button
                     type="submit" class="btn-primary">💾 Simpan Data</button></div>
@@ -72,17 +74,11 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const notes = [1, 2, 3].map(attempt =>
-                document.querySelector(`[name="shot${attempt}_note"]`)
+                document.querySelector(`[name="tendangan${attempt}_keterangan"]`)
             );
             const total = document.getElementById('accuracyTotal');
             const rating = document.getElementById('accuracyRating');
-            const labels = {
-                Excellent: 'Sangat Baik',
-                Good: 'Baik',
-                Average: 'Rata-rata',
-                Weak: 'Lemah',
-                Poor: 'Buruk',
-            };
+            const norma = @json(config('norma_tes.akurasi'));
 
             const updateRating = () => {
                 const values = notes.map(note => note.value);
@@ -100,12 +96,7 @@
                     sum + ({ sasaran: 2, tali: 1, gagal: 0 })[value], 0
                 );
                 total.value = score;
-                const category = score >= 5 ? 'Excellent'
-                    : score === 4 ? 'Good'
-                    : score === 3 ? 'Average'
-                    : score === 2 ? 'Weak'
-                    : 'Poor';
-                rating.value = labels[category];
+                rating.value = nilaiNorma(norma, score)?.penilaian ?? '';
             };
 
             notes.forEach(note => note.addEventListener('change', updateRating));

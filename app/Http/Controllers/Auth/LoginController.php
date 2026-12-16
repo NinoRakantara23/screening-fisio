@@ -25,7 +25,7 @@ class LoginController extends Controller
 
         $credentials = filter_var($login, FILTER_VALIDATE_EMAIL)
             ? ['email' => $login, 'password' => $request->input('password')]
-            : ['phone' => User::normalizePhone($login), 'password' => $request->input('password')];
+            : ['no_hp' => User::normalizePhone($login), 'password' => $request->input('password')];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();

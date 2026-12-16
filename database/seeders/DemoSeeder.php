@@ -27,30 +27,30 @@ class DemoSeeder extends Seeder
      * Ahmad Rizki sengaja tanpa nomor HP: ia terhubung ke akun demo pemain@footscreen.com.
      */
     private const ATHLETES = [
-        ['name' => 'Ahmad Rizki', 'birth_place' => 'Bandung', 'birth_date' => '2004-03-14', 'gender' => 'M', 'position' => 'Penyerang', 'height' => 175, 'weight' => 68, 'phone' => null, 'q' => 0.78],
-        ['name' => 'Budi Santoso', 'birth_place' => 'Surabaya', 'birth_date' => '2006-07-02', 'gender' => 'M', 'position' => 'Gelandang', 'height' => 172, 'weight' => 65, 'phone' => '081200000102', 'q' => 0.62],
-        ['name' => 'Candra Putra', 'birth_place' => 'Medan', 'birth_date' => '2002-11-20', 'gender' => 'M', 'position' => 'Bek', 'height' => 180, 'weight' => 72, 'phone' => '081200000103', 'q' => 0.55],
-        ['name' => 'Deni Kurniawan', 'birth_place' => 'Malang', 'birth_date' => '2003-01-09', 'gender' => 'M', 'position' => 'Kiper', 'height' => 183, 'weight' => 80, 'phone' => '081200000104', 'q' => 0.45],
-        ['name' => 'Eko Prasetyo', 'birth_place' => 'Semarang', 'birth_date' => '2005-05-27', 'gender' => 'M', 'position' => 'Penyerang', 'height' => 170, 'weight' => 63, 'phone' => '081200000105', 'q' => 0.85],
-        ['name' => 'Fajar Nugroho', 'birth_place' => 'Yogyakarta', 'birth_date' => '2005-09-18', 'gender' => 'M', 'position' => 'Gelandang', 'height' => 174, 'weight' => 66, 'phone' => '081200000106', 'q' => 0.35],
-        ['name' => 'Gilang Ramadhan', 'birth_place' => 'Makassar', 'birth_date' => '2004-12-01', 'gender' => 'M', 'position' => 'Bek', 'height' => 178, 'weight' => 74, 'phone' => null, 'q' => 0.68],
-        ['name' => 'Hendra Wijaya', 'birth_place' => 'Palembang', 'birth_date' => '2003-06-23', 'gender' => 'M', 'position' => 'Bek', 'height' => 181, 'weight' => 76, 'phone' => null, 'q' => 0.25],
-        ['name' => 'Intan Permata', 'birth_place' => 'Bogor', 'birth_date' => '2006-02-11', 'gender' => 'F', 'position' => 'Gelandang', 'height' => 162, 'weight' => 52, 'phone' => '081200000109', 'q' => 0.72],
-        ['name' => 'Jihan Aulia', 'birth_place' => 'Denpasar', 'birth_date' => '2005-08-30', 'gender' => 'F', 'position' => 'Penyerang', 'height' => 160, 'weight' => 50, 'phone' => null, 'q' => 0.5],
+        ['nama' => 'Ahmad Rizki', 'tempat_lahir' => 'Bandung', 'tanggal_lahir' => '2004-03-14', 'jenis_kelamin' => 'M', 'posisi' => 'Penyerang', 'tinggi_badan' => 175, 'berat_badan' => 68, 'no_hp' => null, 'q' => 0.78],
+        ['nama' => 'Budi Santoso', 'tempat_lahir' => 'Surabaya', 'tanggal_lahir' => '2006-07-02', 'jenis_kelamin' => 'M', 'posisi' => 'Gelandang', 'tinggi_badan' => 172, 'berat_badan' => 65, 'no_hp' => '081200000102', 'q' => 0.62],
+        ['nama' => 'Candra Putra', 'tempat_lahir' => 'Medan', 'tanggal_lahir' => '2002-11-20', 'jenis_kelamin' => 'M', 'posisi' => 'Bek', 'tinggi_badan' => 180, 'berat_badan' => 72, 'no_hp' => '081200000103', 'q' => 0.55],
+        ['nama' => 'Deni Kurniawan', 'tempat_lahir' => 'Malang', 'tanggal_lahir' => '2003-01-09', 'jenis_kelamin' => 'M', 'posisi' => 'Kiper', 'tinggi_badan' => 183, 'berat_badan' => 80, 'no_hp' => '081200000104', 'q' => 0.45],
+        ['nama' => 'Eko Prasetyo', 'tempat_lahir' => 'Semarang', 'tanggal_lahir' => '2005-05-27', 'jenis_kelamin' => 'M', 'posisi' => 'Penyerang', 'tinggi_badan' => 170, 'berat_badan' => 63, 'no_hp' => '081200000105', 'q' => 0.85],
+        ['nama' => 'Fajar Nugroho', 'tempat_lahir' => 'Yogyakarta', 'tanggal_lahir' => '2005-09-18', 'jenis_kelamin' => 'M', 'posisi' => 'Gelandang', 'tinggi_badan' => 174, 'berat_badan' => 66, 'no_hp' => '081200000106', 'q' => 0.35],
+        ['nama' => 'Gilang Ramadhan', 'tempat_lahir' => 'Makassar', 'tanggal_lahir' => '2004-12-01', 'jenis_kelamin' => 'M', 'posisi' => 'Bek', 'tinggi_badan' => 178, 'berat_badan' => 74, 'no_hp' => null, 'q' => 0.68],
+        ['nama' => 'Hendra Wijaya', 'tempat_lahir' => 'Palembang', 'tanggal_lahir' => '2003-06-23', 'jenis_kelamin' => 'M', 'posisi' => 'Bek', 'tinggi_badan' => 181, 'berat_badan' => 76, 'no_hp' => null, 'q' => 0.25],
+        ['nama' => 'Intan Permata', 'tempat_lahir' => 'Bogor', 'tanggal_lahir' => '2006-02-11', 'jenis_kelamin' => 'F', 'posisi' => 'Gelandang', 'tinggi_badan' => 162, 'berat_badan' => 52, 'no_hp' => '081200000109', 'q' => 0.72],
+        ['nama' => 'Jihan Aulia', 'tempat_lahir' => 'Denpasar', 'tanggal_lahir' => '2005-08-30', 'jenis_kelamin' => 'F', 'posisi' => 'Penyerang', 'tinggi_badan' => 160, 'berat_badan' => 50, 'no_hp' => null, 'q' => 0.5],
     ];
 
     /** Rentang hasil ukur [terburuk, terbaik] per jenis kelamin (putra / putri). */
     private const RANGES = [
-        'distance' => ['putra' => [800, 2600], 'putri' => [600, 2000]],      // Yo-Yo, meter
+        'jarak_tempuh' => ['putra' => [800, 2600], 'putri' => [600, 2000]],      // Yo-Yo, meter
         'sprint' => ['putra' => [9.6, 6.3], 'putri' => [10.8, 7.3]],         // 50 m, detik
         'hex' => ['putra' => [17.5, 10.8], 'putri' => [20.0, 11.8]],         // detik
         'illinois' => ['putra' => [18.9, 14.8], 'putri' => [22.5, 16.8]],    // detik
         'pushup' => ['putra' => [14, 42], 'putri' => [7, 23]],               // kali
         'situp' => ['putra' => [35, 95], 'putri' => [32, 90]],               // kali
         'jump' => ['putra' => [185, 260], 'putri' => [140, 205]],            // cm
-        'reaction' => ['putra' => [30, 6], 'putri' => [30, 6]],              // cm
-        'steps50' => ['putra' => [42, 8], 'putri' => [42, 8]],               // derajat
-        'steps100' => ['putra' => [62, 18], 'putri' => [62, 18]],            // derajat
+        'reaksi' => ['putra' => [30, 6], 'putri' => [30, 6]],              // cm
+        'langkah50' => ['putra' => [42, 8], 'putri' => [42, 8]],               // derajat
+        'langkah100' => ['putra' => [62, 18], 'putri' => [62, 18]],            // derajat
         'ankle' => ['putra' => [24, 37], 'putri' => [22, 34]],               // cm
         'reach' => ['putra' => [0.80, 1.02], 'putri' => [0.80, 1.02]],       // rasio jangkauan / panjang tungkai
     ];
@@ -69,8 +69,8 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $physio = User::where('role', 'fisio')->first();
-        $coach = User::where('role', 'pelatih')->first();
+        $physio = User::where('peran', 'fisio')->first();
+        $coach = User::where('peran', 'pelatih')->first();
         mt_srand(2026);
 
         // unguarded: agar created_at bisa diisi tanggal tes, bukan hari ini (dipakai statistik "hari ini" di dashboard)
@@ -79,8 +79,8 @@ class DemoSeeder extends Seeder
                 $quality = $profile['q'];
                 unset($profile['q']);
 
-                $profile['age'] = CarbonImmutable::parse($profile['birth_date'])->age;
-                $athlete = Athlete::updateOrCreate(['name' => $profile['name']], $profile);
+                $profile['usia'] = CarbonImmutable::parse($profile['tanggal_lahir'])->age;
+                $athlete = Athlete::updateOrCreate(['nama' => $profile['nama']], $profile);
 
                 foreach (self::SESSIONS_MONTHS_AGO as $session => $monthsAgo) {
                     $date = CarbonImmutable::today()->subMonths($monthsAgo)->subDays(3)->setTime(8, 0);
@@ -106,47 +106,47 @@ class DemoSeeder extends Seeder
 
     private function createTestResult(Athlete $athlete, ?User $physio, string $type, CarbonImmutable $date, float $quality): void
     {
-        $gender = $athlete->gender === 'F' ? 'putri' : 'putra';
+        $gender = $athlete->jenis_kelamin === 'F' ? 'putri' : 'putra';
         $measure = fn(string $key, int $decimals = 1) => $this->measure($key, $gender, $quality, $decimals);
 
         $data = match ($type) {
-            'endurance' => ['distance' => round($measure('distance', 0) / 40) * 40],
-            'speed' => ['time_seconds' => $measure('sprint', 2)],
-            'agility' => [
-                'hex_time1' => $hex = $measure('hex', 2),
-                'hex_time2' => round($hex + $this->noise(0.4), 2),
-                'ill_time' => $measure('illinois', 2),
+            'daya_tahan' => ['jarak_tempuh' => round($measure('jarak_tempuh', 0) / 40) * 40],
+            'kecepatan' => ['waktu_tempuh' => $measure('sprint', 2)],
+            'kelincahan' => [
+                'hexagonal_waktu1' => $hex = $measure('hex', 2),
+                'hexagonal_waktu2' => round($hex + $this->noise(0.4), 2),
+                'illinois_waktu' => $measure('illinois', 2),
             ],
-            'strength' => ['pushup_count' => (int) $measure('pushup', 0), 'situp_count' => (int) $measure('situp', 0)],
-            'power', 'flexibility' => $this->threeTries($measure($type === 'power' ? 'jump' : 'ankle', 1)),
-            'accuracy' => $this->shots($quality),
-            'reaction' => ['value_cm' => $measure('reaction', 1)],
-            'coordination' => $this->steps($measure('steps50', 0), $measure('steps100', 0)),
-            'balance' => $this->reaches($athlete, $quality),
+            'kekuatan' => ['tekan_tubuh_jumlah' => (int) $measure('pushup', 0), 'duduk_baring_jumlah' => (int) $measure('situp', 0)],
+            'daya_ledak', 'kelenturan' => $this->threeTries($measure($type === 'daya_ledak' ? 'jump' : 'ankle', 1)),
+            'akurasi' => $this->shots($quality),
+            'reaksi' => ['jarak_jatuh_cm' => $measure('reaksi', 1)],
+            'koordinasi' => $this->steps($measure('langkah50', 0), $measure('langkah100', 0)),
+            'keseimbangan' => $this->reaches($athlete, $quality),
         };
 
-        $data = $this->calculator->apply($type, $data + ['gender' => $gender]);
-        $score = (new TestResult(['test_type' => $type] + $data))->rating_score;
+        $data = $this->calculator->apply($type, $data + ['jenis_kelamin' => $gender]);
+        $score = (new TestResult(['jenis_tes' => $type] + $data))->rating_score;
 
         TestResult::create($data + [
-            'user_id' => $physio?->id,
-            'athlete_id' => $athlete->id,
-            'test_type' => $type,
-            'name' => $athlete->name,
-            'age' => $athlete->age,
-            'position' => $athlete->position,
-            'height' => $athlete->height,
-            'weight' => $athlete->weight,
-            'phone' => $athlete->phone,
-            'test_date' => $date,
+            'pengguna_id' => $physio?->id,
+            'atlet_id' => $athlete->id,
+            'jenis_tes' => $type,
+            'nama' => $athlete->nama,
+            'usia' => $athlete->usia,
+            'posisi' => $athlete->posisi,
+            'tinggi_badan' => $athlete->tinggi_badan,
+            'berat_badan' => $athlete->berat_badan,
+            'no_hp' => $athlete->no_hp,
+            'tanggal_tes' => $date,
             'created_at' => $date,
             'updated_at' => $date,
             'vital_td' => (110 + mt_rand(0, 20)) . '/' . (70 + mt_rand(0, 10)),
             'vital_suhu' => number_format(36.3 + mt_rand(0, 6) / 10, 1),
             'vital_nadi' => (string) mt_rand(62, 84),
             'vital_respirasi' => (string) mt_rand(14, 20),
-            'complaint' => $quality < 0.4 && $type === 'endurance' ? 'Nyeri ringan pada lutut kanan setelah latihan.' : null,
-            'conclusion' => match (true) {
+            'keluhan' => $quality < 0.4 && $type === 'daya_tahan' ? 'Nyeri ringan pada lutut kanan setelah latihan.' : null,
+            'kesimpulan' => match (true) {
                 $score === null => null,
                 $score >= 4 => 'Hasil sangat baik. Pertahankan program latihan saat ini.',
                 $score >= 3 => 'Hasil cukup. Tingkatkan intensitas latihan secara bertahap.',
@@ -174,7 +174,7 @@ class DemoSeeder extends Seeder
         $tries = [round($best - mt_rand(2, 9), 1), $best, round($best - mt_rand(1, 6), 1)];
         shuffle($tries);
 
-        return ['try1' => $tries[0], 'try2' => $tries[1], 'try3' => $tries[2], 'best' => $best];
+        return ['percobaan1' => $tries[0], 'percobaan2' => $tries[1], 'percobaan3' => $tries[2], 'hasil_terbaik' => $best];
     }
 
     private function shots(float $quality): array
@@ -182,23 +182,23 @@ class DemoSeeder extends Seeder
         $data = [];
         foreach ([1, 2, 3] as $attempt) {
             $roll = mt_rand(0, 100) / 100;
-            $data['shot' . $attempt . '_note'] = match (true) {
+            $data['tendangan' . $attempt . '_keterangan'] = match (true) {
                 $roll < $quality => 'sasaran',
                 $roll < $quality + 0.25 => 'tali',
                 default => 'gagal',
             };
-            $data['shot' . $attempt . '_time'] = round(1.0 + mt_rand(0, 150) / 100, 2);
+            $data['tendangan' . $attempt . '_waktu'] = round(1.0 + mt_rand(0, 150) / 100, 2);
         }
 
         return $data;
     }
 
-    private function steps(float $steps50, float $steps100): array
+    private function steps(float $langkah50, float $langkah100): array
     {
         return [
-            'steps50' => $steps50,
-            'steps100' => $steps100,
-            'rotation_direction' => $steps100 < 45
+            'langkah50' => $langkah50,
+            'langkah100' => $langkah100,
+            'arah_putaran' => $langkah100 < 45
                 ? 'Tidak ada rotasi signifikan'
                 : (mt_rand(0, 1) ? 'Kanan' : 'Kiri'),
         ];
@@ -206,16 +206,16 @@ class DemoSeeder extends Seeder
 
     private function reaches(Athlete $athlete, float $quality): array
     {
-        $legLength = round($athlete->height * 0.53, 1);
+        $legLength = round($athlete->tinggi_badan * 0.53, 1);
         $ratio = $this->measure('reach', 'putra', $quality, 3);
         $asymmetry = $quality >= 0.5 ? 1.5 : 5.5; // selisih kiri-kanan (cm)
-        $data = ['leg_length' => $legLength];
+        $data = ['panjang_tungkai' => $legLength];
 
         // Proporsi khas Y-Balance: anterior lebih pendek dari posteromedial & posterolateral.
-        foreach (['a' => 0.70, 'pm' => 1.15, 'pl' => 1.10] as $direction => $factor) {
+        foreach (['anterior' => 0.70, 'posteromedial' => 1.15, 'posterolateral' => 1.10] as $direction => $factor) {
             $reach = $legLength * $ratio * $factor;
-            $data['left_' . $direction] = round($reach + $this->noise(1), 1);
-            $data['right_' . $direction] = round($reach - $asymmetry + $this->noise(1), 1);
+            $data['kiri_' . $direction] = round($reach + $this->noise(1), 1);
+            $data['kanan_' . $direction] = round($reach - $asymmetry + $this->noise(1), 1);
         }
 
         return $data;
@@ -227,19 +227,19 @@ class DemoSeeder extends Seeder
         $average = array_sum($scores) / count($scores);
 
         MentalAssessment::create($scores + [
-            'user_id' => $coach?->id,
-            'athlete_id' => $athlete->id,
-            'name' => $athlete->name,
-            'assessment_date' => $date,
+            'pengguna_id' => $coach?->id,
+            'atlet_id' => $athlete->id,
+            'nama' => $athlete->nama,
+            'tanggal_penilaian' => $date,
             'created_at' => $date,
             'updated_at' => $date,
-            'focus_note' => $scores['focus'] <= 2 ? 'Mudah kehilangan fokus di babak kedua.' : null,
-            'anxiety_note' => $scores['anxiety'] <= 2 ? 'Terlihat tegang menjelang pertandingan penting.' : null,
-            'overall_assessment' => $average >= 4
+            'konsentrasi_catatan' => $scores['konsentrasi'] <= 2 ? 'Mudah kehilangan fokus di babak kedua.' : null,
+            'kecemasan_catatan' => $scores['kecemasan'] <= 2 ? 'Terlihat tegang menjelang pertandingan penting.' : null,
+            'penilaian_keseluruhan' => $average >= 4
                 ? 'Mental bertanding kuat, menjadi contoh bagi rekan setim.'
                 : ($average >= 3 ? 'Mental cukup stabil, masih bisa ditingkatkan saat berada di bawah tekanan.'
                     : 'Perlu pendampingan untuk membangun kepercayaan diri dan mengelola tekanan.'),
-            'recommendations' => $average >= 4
+            'rekomendasi' => $average >= 4
                 ? 'Libatkan sebagai pemimpin di lapangan.'
                 : 'Latihan simulasi pertandingan dan sesi diskusi rutin dengan pelatih.',
         ]);
@@ -251,19 +251,19 @@ class DemoSeeder extends Seeder
         $average = array_sum($scores) / count($scores);
 
         TaktikAssessment::create($scores + [
-            'user_id' => $coach?->id,
-            'athlete_id' => $athlete->id,
-            'name' => $athlete->name,
-            'assessment_date' => $date,
+            'pengguna_id' => $coach?->id,
+            'atlet_id' => $athlete->id,
+            'nama' => $athlete->nama,
+            'tanggal_penilaian' => $date,
             'created_at' => $date,
             'updated_at' => $date,
-            'positioning_note' => $scores['positioning'] <= 2 ? 'Sering terlambat kembali ke posisi saat transisi bertahan.' : null,
-            'overall_assessment' => $average >= 4
+            'positioning_catatan' => $scores['positioning'] <= 2 ? 'Sering terlambat kembali ke posisi saat transisi bertahan.' : null,
+            'penilaian_keseluruhan' => $average >= 4
                 ? 'Pemahaman taktik sangat baik dan cepat beradaptasi dengan instruksi.'
                 : ($average >= 3 ? 'Pemahaman taktik cukup, eksekusi masih perlu konsistensi.'
                     : 'Pemahaman taktik masih dasar, perlu banyak latihan situasional.'),
-            'recommendations' => 'Fokus pada latihan ' . ($scores['passing'] < 3 ? 'passing satu-dua sentuhan' : 'transisi menyerang-bertahan') . '.',
-            'formation_notes' => 'Dicoba di posisi ' . mb_strtolower($athlete->position) . ' dalam formasi 4-3-3.',
+            'rekomendasi' => 'Fokus pada latihan ' . ($scores['passing'] < 3 ? 'passing satu-dua sentuhan' : 'transisi menyerang-bertahan') . '.',
+            'catatan_formasi' => 'Dicoba di posisi ' . mb_strtolower($athlete->posisi) . ' dalam formasi 4-3-3.',
         ]);
     }
 

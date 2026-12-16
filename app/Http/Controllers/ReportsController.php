@@ -13,12 +13,12 @@ class ReportsController extends Controller
     public function index()
     {
         $mentalAssessments = MentalAssessment::with('athlete', 'user')
-            ->where('user_id', auth()->id())
+            ->where('pengguna_id', auth()->id())
             ->latest()
             ->get();
 
         $taktikAssessments = TaktikAssessment::with('athlete', 'user')
-            ->where('user_id', auth()->id())
+            ->where('pengguna_id', auth()->id())
             ->latest()
             ->get();
 
@@ -28,38 +28,38 @@ class ReportsController extends Controller
     public function exportPdf()
     {
         $mentalAssessments = MentalAssessment::with('athlete', 'user')
-            ->where('user_id', auth()->id())
+            ->where('pengguna_id', auth()->id())
             ->latest()
             ->get();
 
         $taktikAssessments = TaktikAssessment::with('athlete', 'user')
-            ->where('user_id', auth()->id())
+            ->where('pengguna_id', auth()->id())
             ->latest()
             ->get();
 
         $pdf = Pdf::loadView('reports.pdf', compact('mentalAssessments', 'taktikAssessments'));
 
-        return $pdf->download('laporan_assessment_pelatih_' . auth()->user()->name . '_' . now()->format('Y-m-d') . '.pdf');
+        return $pdf->download('laporan_assessment_pelatih_' . auth()->user()->nama . '_' . now()->format('Y-m-d') . '.pdf');
     }
 
     public function exportExcel()
     {
         $mentalAssessments = MentalAssessment::with('athlete')
-            ->where('user_id', auth()->id())
+            ->where('pengguna_id', auth()->id())
             ->latest()
             ->get();
 
         $taktikAssessments = TaktikAssessment::with('athlete')
-            ->where('user_id', auth()->id())
+            ->where('pengguna_id', auth()->id())
             ->latest()
             ->get();
 
-        $filename = 'laporan_assessment_pelatih_' . Str::slug(auth()->user()->name, '_') . '_' . now()->format('Y-m-d') . '.csv';
+        $filename = 'laporan_assessment_pelatih_' . Str::slug(auth()->user()->nama, '_') . '_' . now()->format('Y-m-d') . '.csv';
 
         // Kolom aspek diambil dari daftar resmi di model, sehingga selalu sama dengan form assessment.
         $sections = [
             ['Assessment Mental', MentalAssessment::getCategories(), $mentalAssessments, []],
-            ['Assessment Taktik', TaktikAssessment::getCategories(), $taktikAssessments, ['formation_notes' => 'Catatan Formasi']],
+            ['Assessment Taktik', TaktikAssessment::getCategories(), $taktikAssessments, ['catatan_formasi' => 'Catatan Formasi']],
         ];
 
         $callback = function () use ($sections) {
@@ -77,12 +77,12 @@ class ReportsController extends Controller
 
                 foreach ($assessments as $assessment) {
                     $put([
-                        $assessment->athlete?->name ?? $assessment->name ?? '-',
-                        $assessment->assessment_date?->format('d M Y H:i') ?? '-',
+                        $assessment->athlete?->nama ?? $assessment->nama ?? '-',
+                        $assessment->tanggal_penilaian?->format('d M Y H:i') ?? '-',
                         ...array_map(fn($field) => $assessment->{$field}, array_keys($aspects)),
                         number_format($assessment->average_score, 2, ',', ''),
-                        $assessment->overall_assessment,
-                        $assessment->recommendations,
+                        $assessment->penilaian_keseluruhan,
+                        $assessment->rekomendasi,
                         ...array_map(fn($field) => $assessment->{$field}, array_keys($extra)),
                     ]);
                 }

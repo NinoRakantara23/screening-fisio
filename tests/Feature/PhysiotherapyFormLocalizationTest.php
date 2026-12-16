@@ -13,10 +13,10 @@ class PhysiotherapyFormLocalizationTest extends TestCase
     public function test_test_menu_and_all_ten_form_titles_are_in_indonesian(): void
     {
         $physio = User::create([
-            'name' => 'Fisioterapis',
+            'nama' => 'Fisioterapis',
             'email' => 'fisio@example.test',
             'password' => 'secret',
-            'role' => 'fisio',
+            'peran' => 'fisio',
         ]);
 
         $this->actingAs($physio)
@@ -27,16 +27,16 @@ class PhysiotherapyFormLocalizationTest extends TestCase
             ->assertSee('KESEIMBANGAN');
 
         $forms = [
-            'forms.endurance' => 'TES DAYA TAHAN YO-YO',
-            'forms.speed' => 'TES LARI SPRINT 50 METER',
-            'forms.agility' => 'TES KELINCAHAN',
-            'forms.strength' => 'TES KEKUATAN',
-            'forms.power' => 'DAYA LEDAK — LOMPAT JAUH TANPA AWALAN',
-            'forms.accuracy' => 'TES KETEPATAN TENDANGAN',
-            'forms.reaction' => 'TES KECEPATAN REAKSI',
-            'forms.coordination' => 'TES LANGKAH FUKUDA — KOORDINASI',
-            'forms.flexibility' => 'TES KELENTURAN PERGELANGAN KAKI',
-            'forms.balance' => 'TES KESEIMBANGAN Y',
+            'forms.daya_tahan' => 'TES DAYA TAHAN YO-YO',
+            'forms.kecepatan' => 'TES LARI SPRINT 50 METER',
+            'forms.kelincahan' => 'TES KELINCAHAN',
+            'forms.kekuatan' => 'TES KEKUATAN',
+            'forms.daya_ledak' => 'DAYA LEDAK — LOMPAT JAUH TANPA AWALAN',
+            'forms.akurasi' => 'TES KETEPATAN TENDANGAN',
+            'forms.reaksi' => 'TES KECEPATAN REAKSI',
+            'forms.koordinasi' => 'TES LANGKAH FUKUDA — KOORDINASI',
+            'forms.kelenturan' => 'TES KELENTURAN PERGELANGAN KAKI',
+            'forms.keseimbangan' => 'TES KESEIMBANGAN Y',
         ];
 
         foreach ($forms as $route => $title) {

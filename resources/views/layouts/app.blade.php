@@ -54,7 +54,7 @@
                 </p>
 
                 {{-- MENU PEMAIN --}}
-                @if(auth()->user()->role === 'pemain')
+                @if(auth()->user()->peran === 'pemain')
 
                     <x-nav-item route="player.dashboard"
                         icon="📊"
@@ -93,7 +93,7 @@
             </div>
 
             {{-- ===================== MENU FISIOTERAPI ===================== --}}
-            @if(in_array(auth()->user()->role, ['admin', 'fisio'], true))
+            @if(in_array(auth()->user()->peran, ['admin', 'fisio'], true))
 
                 {{-- Tes Fisik --}}
                 <div class="mt-4 mb-1">
@@ -106,23 +106,23 @@
                         icon="🧪"
                         label="Semua Tes" />
 
-                    <x-nav-item route="forms.endurance"
+                    <x-nav-item route="forms.daya_tahan"
                         icon="🏃"
                         label="Daya Tahan Yo-Yo" />
 
-                    <x-nav-item route="forms.speed"
+                    <x-nav-item route="forms.kecepatan"
                         icon="⚡"
                         label="Lari Sprint 50 Meter" />
 
-                    <x-nav-item route="forms.agility"
+                    <x-nav-item route="forms.kelincahan"
                         icon="🔄"
                         label="Tes Kelincahan" />
 
-                    <x-nav-item route="forms.strength"
+                    <x-nav-item route="forms.kekuatan"
                         icon="💪"
                         label="Kekuatan Otot" />
 
-                    <x-nav-item route="forms.power"
+                    <x-nav-item route="forms.daya_ledak"
                         icon="🦵"
                         label="Daya Ledak" />
                 </div>
@@ -134,23 +134,23 @@
                         Tes Fungsional
                     </p>
 
-                    <x-nav-item route="forms.accuracy"
+                    <x-nav-item route="forms.akurasi"
                         icon="🎯"
                         label="Akurasi Tendangan" />
 
-                    <x-nav-item route="forms.reaction"
+                    <x-nav-item route="forms.reaksi"
                         icon="👁️"
                         label="Kecepatan Reaksi" />
 
-                    <x-nav-item route="forms.coordination"
+                    <x-nav-item route="forms.koordinasi"
                         icon="🌀"
                         label="Koordinasi" />
 
-                    <x-nav-item route="forms.flexibility"
+                    <x-nav-item route="forms.kelenturan"
                         icon="🦶"
                         label="Kelenturan Pergelangan Kaki" />
 
-                    <x-nav-item route="forms.balance"
+                    <x-nav-item route="forms.keseimbangan"
                         icon="⚖️"
                         label="Keseimbangan Y" />
                 </div>
@@ -170,7 +170,7 @@
             @endif
 
             {{-- ===================== MENU PELATIH ===================== --}}
-            @if(in_array(auth()->user()->role, ['admin', 'pelatih'], true))
+            @if(in_array(auth()->user()->peran, ['admin', 'pelatih'], true))
 
                 {{-- Assessment Mental --}}
                 <div class="mt-4 mb-1">
@@ -227,16 +227,16 @@
 
                 <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0"
                     style="background:linear-gradient(135deg,#00E676,#4FC3F7)">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'FT', 0, 2)) }}
+                    {{ strtoupper(substr(auth()->user()->nama ?? 'FT', 0, 2)) }}
                 </div>
 
                 <div class="min-w-0">
                     <p class="text-sm font-semibold truncate">
-                        {{ auth()->user()->name ?? 'Fisioterapis' }}
+                        {{ auth()->user()->nama ?? 'Fisioterapis' }}
                     </p>
 
                     <p class="text-xs" style="color:#7A8D9E">
-                        {{ auth()->user()->role ?? 'Admin' }}
+                        {{ auth()->user()->peran ?? 'Admin' }}
                     </p>
                 </div>
 
@@ -284,16 +284,16 @@
             <div class="flex items-center gap-3">
 
                 {{-- Tombol khusus Admin dan Fisioterapi --}}
-                @if(in_array(auth()->user()->role, ['admin', 'fisio'], true))
+                @if(in_array(auth()->user()->peran, ['admin', 'fisio'], true))
 
-                    <a href="{{ route('forms.endurance') }}"
+                    <a href="{{ route('forms.daya_tahan') }}"
                         class="px-4 py-2 rounded-lg text-sm font-semibold transition hover:-translate-y-px"
                         style="background:#00E676; color:#080C10">
                         + Input Tes Fisik
                     </a>
 
                 {{-- Tombol khusus Pelatih --}}
-                @elseif(auth()->user()->role === 'pelatih')
+                @elseif(auth()->user()->peran === 'pelatih')
 
                     <div class="flex gap-2">
                         @if(!request()->routeIs('taktik.*'))

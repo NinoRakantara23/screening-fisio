@@ -11,43 +11,45 @@ class TaktikAssessment extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id',
-        'athlete_id',
-        'name',
-        'assessment_date',
+        'pengguna_id',
+        'atlet_id',
+        'nama',
+        'tanggal_penilaian',
         'dribbling',
-        'dribbling_note',
+        'dribbling_catatan',
         'passing',
-        'passing_note',
+        'passing_catatan',
         'shooting',
-        'shooting_note',
+        'shooting_catatan',
         'positioning',
-        'positioning_note',
-        'game_reading',
-        'game_reading_note',
-        'decision_making',
-        'decision_making_note',
-        'defensive_skill',
-        'defensive_skill_note',
+        'positioning_catatan',
+        'pembacaan_permainan',
+        'pembacaan_permainan_catatan',
+        'pengambilan_keputusan',
+        'pengambilan_keputusan_catatan',
+        'pertahanan',
+        'pertahanan_catatan',
         'set_pieces',
-        'set_pieces_note',
-        'overall_assessment',
-        'recommendations',
-        'formation_notes',
+        'set_pieces_catatan',
+        'penilaian_keseluruhan',
+        'rekomendasi',
+        'catatan_formasi',
     ];
 
+    protected $table = 'penilaian_taktik';
+
     protected $casts = [
-        'assessment_date' => 'datetime',
+        'tanggal_penilaian' => 'datetime',
     ];
 
     public function athlete()
     {
-        return $this->belongsTo(Athlete::class);
+        return $this->belongsTo(Athlete::class, 'atlet_id');
     }
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     /**
@@ -60,9 +62,9 @@ class TaktikAssessment extends Model
             $this->passing,
             $this->shooting,
             $this->positioning,
-            $this->game_reading,
-            $this->decision_making,
-            $this->defensive_skill,
+            $this->pembacaan_permainan,
+            $this->pengambilan_keputusan,
+            $this->pertahanan,
             $this->set_pieces,
         ];
 
@@ -80,9 +82,9 @@ class TaktikAssessment extends Model
             'passing' => 'Passing',
             'shooting' => 'Shooting',
             'positioning' => 'Positioning',
-            'game_reading' => 'Pembacaan Permainan',
-            'decision_making' => 'Pengambilan Keputusan',
-            'defensive_skill' => 'Pertahanan',
+            'pembacaan_permainan' => 'Pembacaan Permainan',
+            'pengambilan_keputusan' => 'Pengambilan Keputusan',
+            'pertahanan' => 'Pertahanan',
             'set_pieces' => 'Set Pieces',
         ];
     }

@@ -6,9 +6,9 @@
 <div class="max-w-5xl mx-auto">
     <div class="rounded-xl p-6 mb-6 flex items-center justify-between" style="background:#0E1419; border:1px solid rgba(0,230,118,0.15)">
         <div>
-            <h2 class="text-2xl font-bold" style="color:#00E676">{{ $athlete->name }}</h2>
+            <h2 class="text-2xl font-bold" style="color:#00E676">{{ $athlete->nama }}</h2>
             <p class="text-sm" style="color:#7A8D9E">
-                Rekap Tes Fisik · Posisi {{ $athlete->position ?? '-' }} · Usia {{ $athlete->age ?? '-' }} Tahun
+                Rekap Tes Fisik · Posisi {{ $athlete->posisi ?? '-' }} · Usia {{ $athlete->usia ?? '-' }} Tahun
             </p>
         </div>
         <div class="flex items-center gap-5">
@@ -40,16 +40,16 @@
 
                     @if($result)
                         @foreach($result->display_results as $label => $value)
-                            @continue(str_contains($label, 'rating') || $label === 'Rating')
+                            @continue(str_contains($label, 'penilaian') || $label === 'Rating')
                             <div class="flex justify-between text-sm py-1">
                                 <span style="color:#7A8D9E">{{ $label }}</span>
                                 <strong>{{ $value }}</strong>
                             </div>
                         @endforeach
-                        @if($result->conclusion)
-                            <p class="text-xs italic mt-2" style="color:#7A8D9E">{{ $result->conclusion }}</p>
+                        @if($result->kesimpulan)
+                            <p class="text-xs italic mt-2" style="color:#7A8D9E">{{ $result->kesimpulan }}</p>
                         @endif
-                        <p class="text-xs mt-2" style="color:#7A8D9E">{{ $result->test_date?->format('d M Y') }}</p>
+                        <p class="text-xs mt-2" style="color:#7A8D9E">{{ $result->tanggal_tes?->format('d M Y') }}</p>
                     @else
                         <p class="text-sm italic" style="color:#7A8D9E">Belum dites</p>
                     @endif

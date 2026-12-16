@@ -12,16 +12,16 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach([
-                    ['forms.endurance', '🏃', 'DAYA TAHAN', 'Tes Daya Tahan Yo-Yo', 'Mengukur kapasitas aerobik dan daya tahan jantung-paru atlet melalui lari bolak-balik 20 meter.', 'green'],
-                    ['forms.speed', '⚡', 'KECEPATAN', 'Lari Sprint 50 Meter', 'Mengukur kecepatan maksimal dan kemampuan mempercepat lari dalam jarak pendek.', 'yellow'],
-                    ['forms.agility', '🔄', 'KELINCAHAN', 'Tes Hexagonal dan Illinois', 'Mengukur kelincahan serta kemampuan mengubah arah dengan cepat dan tepat.', 'blue'],
-                    ['forms.strength', '💪', 'KEKUATAN', 'Tes Tekan Tubuh dan Duduk-Baring', 'Mengukur kekuatan otot dada, bahu, lengan, dan otot inti atlet.', 'red'],
-                    ['forms.power', '🦵', 'DAYA LEDAK', 'Tes Lompat Jauh Tanpa Awalan', 'Mengukur daya ledak otot tungkai melalui lompatan dua kaki tanpa awalan.', 'orange'],
-                    ['forms.accuracy', '🎯', 'KETERAMPILAN', 'Tes Ketepatan Tendangan', 'Mengukur ketepatan tendangan ke sasaran gawang dari jarak 16,5 meter.', 'purple'],
-                    ['forms.reaction', '👁️', 'REAKSI', 'Tes Kecepatan Reaksi', 'Mengukur waktu reaksi atlet terhadap rangsangan visual dengan tes jatuh penggaris.', 'red'],
-                    ['forms.coordination', '🌀', 'KOORDINASI', 'Tes Langkah Fukuda', 'Mengukur keseimbangan dinamis dan koordinasi gerak melalui langkah di tempat.', 'cyan'],
-                    ['forms.flexibility', '🦶', 'KELENTURAN', 'Tes Kelenturan Pergelangan Kaki', 'Mengukur kelenturan sendi pergelangan kaki dan kemampuan menekuk kaki ke atas.', 'yellow'],
-                    ['forms.balance', '⚖️', 'KESEIMBANGAN', 'Tes Keseimbangan Y', 'Mengukur stabilitas dinamis dan kendali gerak tungkai ke tiga arah.', 'green'],
+                    ['forms.daya_tahan', '🏃', 'DAYA TAHAN', 'Tes Daya Tahan Yo-Yo', 'Mengukur kapasitas aerobik dan daya tahan jantung-paru atlet melalui lari bolak-balik 20 meter.', 'green'],
+                    ['forms.kecepatan', '⚡', 'KECEPATAN', 'Lari Sprint 50 Meter', 'Mengukur kecepatan maksimal dan kemampuan mempercepat lari dalam jarak pendek.', 'yellow'],
+                    ['forms.kelincahan', '🔄', 'KELINCAHAN', 'Tes Hexagonal dan Illinois', 'Mengukur kelincahan serta kemampuan mengubah arah dengan cepat dan tepat.', 'blue'],
+                    ['forms.kekuatan', '💪', 'KEKUATAN', 'Tes Tekan Tubuh dan Duduk-Baring', 'Mengukur kekuatan otot dada, bahu, lengan, dan otot inti atlet.', 'red'],
+                    ['forms.daya_ledak', '🦵', 'DAYA LEDAK', 'Tes Lompat Jauh Tanpa Awalan', 'Mengukur daya ledak otot tungkai melalui lompatan dua kaki tanpa awalan.', 'orange'],
+                    ['forms.akurasi', '🎯', 'KETERAMPILAN', 'Tes Ketepatan Tendangan', 'Mengukur ketepatan tendangan ke sasaran gawang dari jarak 16,5 meter.', 'purple'],
+                    ['forms.reaksi', '👁️', 'REAKSI', 'Tes Kecepatan Reaksi', 'Mengukur waktu reaksi atlet terhadap rangsangan visual dengan tes jatuh penggaris.', 'red'],
+                    ['forms.koordinasi', '🌀', 'KOORDINASI', 'Tes Langkah Fukuda', 'Mengukur keseimbangan dinamis dan koordinasi gerak melalui langkah di tempat.', 'cyan'],
+                    ['forms.kelenturan', '🦶', 'KELENTURAN', 'Tes Kelenturan Pergelangan Kaki', 'Mengukur kelenturan sendi pergelangan kaki dan kemampuan menekuk kaki ke atas.', 'yellow'],
+                    ['forms.keseimbangan', '⚖️', 'KESEIMBANGAN', 'Tes Keseimbangan Y', 'Mengukur stabilitas dinamis dan kendali gerak tungkai ke tiga arah.', 'green'],
                 ] as [$route, $icon, $cat, $name, $desc, $color])
 
                 @php

@@ -33,48 +33,49 @@ function toggleSidebar() {
    FILL ATHLETE DATA from dropdown
    ============================================ */
 function fillAthleteData(select) {
+    // Identitas hanya ditampilkan (read-only) dari Data Atlet; server mengambil ulang dari database.
     const opt = select.options[select.selectedIndex];
-    if (!opt.value) return;
+    const d = opt.value ? opt.dataset : {};
+    const panel = document.getElementById("identitasAtlet");
+    if (!panel) return;
+    panel.classList.toggle("hidden", !opt.value);
 
-    const fields = {
-        name: '[name="name"]',
-        age: '[name="age"]',
-        gender: '[name="gender"]',
-        position: '[name="position"]',
-        height: '[name="height"]',
-        weight: '[name="weight"]',
-        phone: '[name="phone"]',
-    };
-
-    Object.entries(fields).forEach(([key, selector]) => {
-        const el = document.querySelector(selector);
-        const val = opt.dataset[key];
-        if (!el || !val) return;
-
-        if (el.tagName === "SELECT") {
-            const normalizedValue = val.toLowerCase();
-            const genderAliases = {
-                m: ["m", "putra", "pria"],
-                f: ["f", "putri", "wanita"],
-            };
-            const allowedValues = genderAliases[normalizedValue] || [
-                normalizedValue,
-            ];
-            const matchingOption = Array.from(el.options).find((option) =>
-                allowedValues.includes(option.value.toLowerCase()),
-            );
-
-            if (matchingOption) {
-                el.value = matchingOption.value;
-                el.dispatchEvent(new Event("change", { bubbles: true }));
-            }
-        } else {
-            el.value = val;
-            el.dispatchEvent(new Event("input", { bubbles: true }));
-        }
+    ["nama", "posisi", "tanggalLahir", "usia", "jenisKelamin", "tinggi", "berat", "hp"].forEach((key) => {
+        const el = document.getElementById("identitas-" + key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()));
+        if (el) el.value = d[key] || "";
     });
 
-    showToast(`Data ${opt.dataset.name} berhasil dimuat`, "👤");
+    const foto = document.getElementById("identitas-foto");
+    foto.src = d.foto || "";
+    foto.classList.toggle("hidden", !d.foto);
+    document.getElementById("identitas-edit").href = d.edit || "#";
+    document.getElementById("identitas-peringatan").classList.toggle("hidden", !opt.value || !!d.norma);
+
+    // Kategori norma untuk pratinjau penilaian di form (putra/putri).
+    const norma = document.getElementById("identitas-norma");
+    norma.value = d.norma || "";
+    norma.dispatchEvent(new Event("change", { bubbles: true }));
+
+    if (opt.value) showToast(`Data ${d.nama} berhasil dimuat`, "👤");
+}
+
+/* ============================================
+   PENILAIAN OTOMATIS dari tabel standar (config/norma_tes.php)
+   Logika sama dengan TestRatingCalculator::row() di server.
+   ============================================ */
+function nilaiNorma(norma, nilai, jenisKelamin) {
+    if (nilai === "" || nilai === null || nilai === undefined || !Number.isFinite(Number(nilai))) return null;
+    const v = Number(nilai);
+    for (const baris of norma.baris) {
+        if (!baris.batas) return baris;
+        const batas = baris.batas[jenisKelamin] || baris.batas.semua;
+        if (!batas) return null; // jenis kelamin atlet belum diketahui
+        const [op, b] = batas;
+        if ((op === ">" && v > b) || (op === ">=" && v >= b) || (op === "<" && v < b) || (op === "<=" && v <= b)) {
+            return baris;
+        }
+    }
+    return null;
 }
 
 /* ============================================
@@ -132,6 +133,56 @@ const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 /* ============================================
    ON DOM READY
    ============================================ */
+// Pesan validasi browser dalam bahasa Indonesia untuk kolom bertanda *.
+document.addEventListener(
+    "invalid",
+    (e) => {
+        const el = e.target;
+        if (el.validity.valueMissing) {
+            el.setCustomValidity(
+                el.type === "radio"
+                    ? "Wajib diisi: pilih salah satu nilai sebelum menyimpan."
+                    : "Wajib diisi: kolom bertanda * harus diisi sebelum menyimpan.",
+            );
+        } else if (el.validity.rangeUnderflow) {
+            el.setCustomValidity(
+                Number(el.min) > 0
+                    ? "Nilai 0 bukan hasil pengukuran. Isi hasil tes yang sebenarnya."
+                    : "Nilai tidak boleh negatif.",
+            );
+        }
+        el.style.borderColor = "#FF4444";
+    },
+    true,
+);
+// Pesan kustom bersifat lengket; hapus sebelum browser memeriksa ulang saat tombol simpan diklik,
+// agar kolom yang terisi lewat autofill/skrip (tanpa event input) tidak ikut tertahan.
+document.addEventListener(
+    "click",
+    (e) => {
+        const form = e.target.closest?.('button[type="submit"], input[type="submit"]')?.form;
+        form?.querySelectorAll("input, select, textarea").forEach((el) => {
+            el.setCustomValidity("");
+            if (el.value !== "") el.style.borderColor = "";
+        });
+    },
+    true,
+);
+["input", "change"].forEach((type) =>
+    document.addEventListener(type, (e) => {
+        const el = e.target;
+        if (!el.setCustomValidity) return;
+        // Radio: pesan tersimpan di tiap tombol satu grup, jadi bersihkan semuanya.
+        const group = el.type === "radio" && el.form
+            ? el.form.querySelectorAll(`[name="${el.name}"]`)
+            : [el];
+        group.forEach((item) => {
+            item.setCustomValidity("");
+            item.style.borderColor = "";
+        });
+    }),
+);
+
 document.addEventListener("DOMContentLoaded", () => {
     // Flash success auto-dismiss
     const flash = document.querySelector(".flash-success");
